@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FETA — RNA-seq Analysis</title>
+  <title>FETA — RNA-Seq Analysis</title>
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <script type='text/javascript' src='https://maizegdb.atlassian.net/s/d41d8cd98f00b204e9800998ecf8427e-T/-3o5b4z/b/5/c95134bc67d3a521bb3f4331beb9b804/_/download/batch/com.atlassian.jira.collector.plugin.jira-issue-collector-plugin:issuecollector/com.atlassian.jira.collector.plugin.jira-issue-collector-plugin:issuecollector.js?locale=en-US&collectorId=883299e6'></script>  
+  <script type='text/javascript' src='https://maizegdb.org/js/google_analytics.js'></script>
   <style>
     :root {
       --ink: #1c1c14;
@@ -446,6 +448,17 @@
     }
     .plot-btn:hover { background: var(--green-dark); }
     .plot-btn:disabled { background: #bbb; cursor: not-allowed; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--green-dark); color: rgba(255,255,255,0.5);
+      padding: 1.25rem 2.5rem; font-size: 0.8rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    }
+    footer a { color: rgba(255,255,255,0.65); text-decoration: none; }
+    footer a:hover { color: #fff; }
+    .footer-right { display: flex; gap: 1.5rem; }
+
   </style>
 </head>
 <body>
@@ -468,7 +481,7 @@
     <a href="/index">B73 Enrichment</a>
     <a href="/nonb73">Non-B73 Enrichment</a>
     <a href="/analytics">Other Analytics</a>
-    <a href="/rnaseq" class="active">RNA-seq Analysis</a>
+    <a href="/rnaseq" class="active">RNA-Seq Analysis</a>
     <a href="/data-sources">Data Sources</a>
     <a href="/faq">FAQ</a>
   </div>
@@ -1689,7 +1702,33 @@ _resizeObserver.observe(document.querySelector(".volcano-wrap"));
 document.getElementById("volcano-hl-input").addEventListener("keydown", function(e) {
   if (e.key === "Enter") applyVolcanoHighlight();
 });
+
 </script>
+<!-- feedback form -->
+<script type="text/javascript">
+  window.ATL_JQ_PAGE_PROPS = {
+    '883299e6': {  // feedback
+      "triggerFunction": function(showCollectorDialog) {
+        //Requires that jQuery is available! 
+        jQuery(".feedback-form").click(function(e) {
+          e.preventDefault();
+          showCollectorDialog();
+        });
+      },
+      fieldValues: {
+        recordWebInfo: '1', // field Name
+        recordWebInfoConsent: ['1'] // field Id
+      }
+    }
+  };
+</script>
+
+<footer style="margin-top:2rem;">
+  <span>FETA — Functional Enrichment Term Analysis &nbsp;·&nbsp; Hosted by <a href="https://maizegdb.org" target="_blank">MaizeGDB</a></span>
+  <div class="footer-right">
+    <a href="#!" class="feedback-form">Contact us</a>
+  </div>
+</footer>
 
 </body>
 </html>
