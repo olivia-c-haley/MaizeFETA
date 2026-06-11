@@ -866,10 +866,10 @@
         </div>
 
         <div class="ontology-row">
-          <label><input type="checkbox" name="analysis" value="loci"> Loci</label>
-          <select name="loci-ontology" disabled>
+          <label><input type="checkbox" name="analysis" value="genefamily"> Gene Family</label>
+          <select name="genefamily-ontology" disabled>
             <option value="" disabled selected hidden>Select ontology…</option>
-            <option value="loci">MaizeGDB Curated Loci</option>
+            <option value="gene_family">MaizeGDB Curated Gene Families</option>
           </select>
         </div>
 
@@ -963,7 +963,7 @@ const ONTOLOGY_LABELS = {
   entapkegg: "KEGG", metacyc: "CornCyc", reactome: "Reactome",
   pannzerec: "Pannzer EC", e2p2ec: "E2P2 EC", ecexpanded: "EC Expanded",
   pfam: "Protein Domains",
-  scatac: "Cell Type", loci: "Loci", wallace_traits: "Agronomic Traits", atlas_traits: "Agronomic Traits", deeploc: "Subcellular Localization", interproscan: "InterProScan"
+  scatac: "Cell Type", gene_family: "Gene Family", wallace_traits: "Agronomic Traits", atlas_traits: "Agronomic Traits", deeploc: "Subcellular Localization", interproscan: "InterProScan"
 };
 
 const genesArea = document.getElementById("genes");

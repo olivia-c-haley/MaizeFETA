@@ -25,7 +25,7 @@ B73_ONTOLOGY_FILES = {
     "ecexpanded": f"{B73_DIR}/expanded_ec_v5.tsv",
     "pfam":       f"{B73_DIR}/pfam_v5.tsv",
     "scatac":     f"{B73_DIR}/scatac_v5.tsv",
-    "loci":       f"{B73_DIR}/loci_v5.tsv",
+    "gene_family":       f"{B73_DIR}/loci_v5.tsv",
     "wallace_traits": f"{B73_DIR}/wallace_traits_v5.tsv",
     "atlas_traits":   f"{B73_DIR}/atlas_traits_v5.tsv",
     "deeploc":    f"{B73_DIR}/deeploc_v5.tsv",
