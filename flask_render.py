@@ -1,5 +1,7 @@
 from flask import Flask, request, render_template, jsonify
 import pandas as pd
+import uuid
+import threading
 from math import isnan
 from scipy.stats import fisher_exact
 from statsmodels.stats.multitest import multipletests
@@ -56,6 +58,9 @@ NON_B73_ONTOLOGY_TEMPLATES = {
 
 # ── Genotype prefix lookup (loaded lazily from data/genotypes.txt) ───────────
 _GENOTYPE_PREFIXES = None
+
+#jp - store job tracking states in memory
+jobs = {}
 
 def get_genotype_prefixes():
     """Load prefix→genotype mapping on first use. Returns {} if file missing."""
@@ -495,19 +500,40 @@ def validate_genes():
         return jsonify({"error": str(e)}), 500
 
 
+#jp - Step 1:  pass the form data to the data processing function in a thread running in the background
+@app.route("/start_query", methods=["POST"])
+def start_query():
+    
+    #jp - extract the form data into a persistent dictionary, to be passed to upload functions
+    form_data = request.form.to_dict()
+
+    #jp - set job id and add it to jobs tracking dictionary
+    job_id = str(uuid.uuid4())
+    jobs[job_id] = {"status": "processing", "data": None}
+
+    #jp - spin up a background thread so this HTTP request finishes immediately
+    thread = threading.Thread(target=upload, args=(job_id, form_data))
+    thread.start()
+
+    #jp - immediately return the job_id back to the browser
+    return jsonify({"job_id": job_id, "status": "processing"})
+
+
+#jp - Step 2: data is passed from start_query() to upload() in a background thread
 @app.route("/upload", methods=["POST"])
-def upload():
+def upload(job_id, form_data):
+    
     print("B73 upload route called")
-    for key, value in request.form.items():
+    for key, value in form_data.items():
         print(f"  {key}: {value}")
 
-    genes_text  = request.form.get("genes", "").strip()
+    genes_text  = form_data.get("genes", "").strip() #jp - replaced request.form.get() references with form_data.get()
     query_genes = [g.strip().replace("\r", "") for g in genes_text.split("\n") if g.strip()]
     if not query_genes:
         return jsonify({"error": "No genes provided."}), 400
 
-    p_value_type   = request.form.get("evaluation", "Bonferroni")
-    p_value_cutoff = float(request.form.get("pvalue", 0.05))
+    p_value_type   = form_data.get("evaluation", "Bonferroni") #jp
+    p_value_cutoff = float(form_data.get("pvalue", 0.05)) #jp
 
     gene_model_df    = pd.read_csv(B73_GENE_MODEL_FILE, sep="\t")
     background_genes = set(gene_model_df["GENE_MODEL"].values)
@@ -515,7 +541,7 @@ def upload():
     selected_ontologies = {}
     for key in ["go-ontology", "pathway-ontology", "ec-ontology", "domain-ontology",
                 "scatac-ontology", "loci-ontology", "traits-ontology", "deeploc-ontology"]:
-        ontology_name = request.form.get(key)
+        ontology_name = form_data.get(key)
         if ontology_name and ontology_name in B73_ONTOLOGY_FILES:
             selected_ontologies[ontology_name] = B73_ONTOLOGY_FILES[ontology_name]
 
@@ -529,12 +555,27 @@ def upload():
                 filepath, query_genes, background_genes, p_value_type, p_value_cutoff
             )
         except FileNotFoundError as e:
-            return jsonify({"error": str(e)}), 500
+            jobs[job_id] = {"status": "completed", "data": jsonify({"error": str(e)})} #jp - update job status with error
+           # return jsonify({"error": str(e)}), 500
         except Exception as e:
             import traceback; traceback.print_exc()
-            return jsonify({"error": f"Error running enrichment for {ontology_name}: {str(e)}"}), 500
+            jobs[job_id] = {"status": "completed", "data": jsonify({"error": f"Error running enrichment for {ontology_name}: {str(e)}"})} #jp - update job status with error
+           # return jsonify({"error": f"Error running enrichment for {ontology_name}: {str(e)}"}), 500
 
-    return jsonify(all_results)
+    jobs[job_id] = {"status": "completed", "data": all_results} #jp - update job status with completed results
+    print(f"Job {job_id} successfully completed computation.")
+   # return jsonify(all_results)
+
+#jp - Return the status of the job when it gets polled every 5 seconds from the client (javascript)
+@app.route('/check_query/<job_id>', methods=['GET'])
+def check_query(job_id):
+    job = jobs.get(job_id, {"status": "not_found"})
+
+    #jp - Remove job from the dictionary of pending jobs once it is completed
+    if job["status"] == "completed":
+        jobs.pop(job_id, None) 
+
+    return jsonify(job)
 
 
 @app.route("/upload_nonb73", methods=["POST"])

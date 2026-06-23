@@ -1028,12 +1028,40 @@ document.getElementById("enrichment-form").addEventListener("submit", async func
   });
 
   try {
-    const resp = await fetch("/upload", { method: "POST", body: formData });
-    const result = await resp.json();
-    btn.disabled = false;
-    if (result.error) { panel.innerHTML = `<p style="color:var(--red-soft);padding:2rem;">${result.error}</p>`; return; }
-    lastResults = result;
-    renderResults(result, panel);
+
+    ///////////////// jp polling code /////////////////////////////////////////
+   
+    //Step 1: Fire and forget the heavy query. We are loading to /start_query first, which will then pass the data to /upload
+    fetch("/start_query", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        const jobId = data.job_id;
+        let time_elapsed = 0;  
+        // Step 2: Poll the server every 5 seconds until it's finished
+        const pollInterval = setInterval(() => {
+            fetch(`/check_query/${jobId}`)
+            .then(res => res.json())
+            .then(jobStatus => {
+		time_elapsed += 5;
+        panel.innerHTML = `<div style="text-align:center;padding:4rem 2rem;"><div class='spinner' style="margin:0 auto 1rem;"></div><p style="font-size:0.875rem;color:var(--green)">Running enrichment analysis…</p><p style="font-size:0.875rem;color:var(--green)">Time elapsed: <span style='color:#AA0000;'>${time_elapsed} seconds</span>.</p><p style="font-size:0.875rem;color:var(--green)">Large queries may take up to several minutes to complete.</p></div>`;
+                if (jobStatus.status === 'completed') {
+		    panel.innerHTML = "";
+                    clearInterval(pollInterval);
+                    lastResults = jobStatus.data;
+                    renderResults(jobStatus.data, panel);
+                }
+
+            });
+        }, 5000); // Check every 5 seconds
+      })
+      .catch(err => {
+        btn.disabled = false;
+        panel.innerHTML = `<p style="color:var(--red-soft);padding:2rem;">Network error: ${err}</p>`;
+      });
+
   } catch (err) {
     btn.disabled = false;
     panel.innerHTML = `<p style="color:var(--red-soft);padding:2rem;">Network error: ${err}</p>`;
