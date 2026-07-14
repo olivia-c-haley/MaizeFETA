@@ -2,6 +2,7 @@
 
 FETA is a locally-hosted web application for functional enrichment analysis of maize gene lists. Paste a set of gene model IDs, select your annotation types, and FETA runs Fisher's Exact Tests across a wide range of functional databases to identify over- and under-enriched terms in your query relative to the whole-genome background.
 
+Curious about the inner workings of FETA? Navigate to the Wiki page to see more! 
 ---
 
 ## Features
