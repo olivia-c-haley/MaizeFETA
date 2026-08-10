@@ -500,53 +500,69 @@ def validate_genes():
         return jsonify({"error": str(e)}), 500
 
 
-#jp - Step 1:  pass the form data to the data processing function in a thread running in the background
+#jp - Step 1: pass the form data to the correct data-processing function in a thread running in the background
 @app.route("/start_query", methods=["POST"])
 def start_query():
-    
-    #jp - extract the form data into a persistent dictionary, to be passed to upload functions
+
+    #jp - extract the form data into a persistent dictionary, to be passed to worker functions
     form_data = request.form.to_dict()
 
     #jp - set job id and add it to jobs tracking dictionary
     job_id = str(uuid.uuid4())
     jobs[job_id] = {"status": "processing", "data": None}
 
+    # The non-B73 page always submits a "background" genotype field (set after genotype
+    # auto-detection); the B73 page never does. Use that to route the job to the correct
+    # worker, so non-B73 queries run against their own genotype's background/ontology files
+    # instead of always falling through to the B73 worker.
+    if "background" in form_data:
+        target = run_nonb73_enrichment_job
+    else:
+        target = run_b73_enrichment_job
+
     #jp - spin up a background thread so this HTTP request finishes immediately
-    thread = threading.Thread(target=upload, args=(job_id, form_data))
+    thread = threading.Thread(target=target, args=(job_id, form_data))
     thread.start()
 
     #jp - immediately return the job_id back to the browser
     return jsonify({"job_id": job_id, "status": "processing"})
 
 
-#jp - Step 2: data is passed from start_query() to upload() in a background thread
-@app.route("/upload", methods=["POST"])
-def upload(job_id, form_data):
-    
+def _fail_job(job_id, message):
+    """Mark a job as completed with a plain, JSON-serializable error payload."""
+    jobs[job_id] = {"status": "completed", "data": {"error": message}}
+
+
+#jp - Step 2a: B73 enrichment, run in a background thread dispatched from start_query()
+def run_b73_enrichment_job(job_id, form_data):
+
     print("B73 upload route called")
     for key, value in form_data.items():
         print(f"  {key}: {value}")
 
-    genes_text  = form_data.get("genes", "").strip() #jp - replaced request.form.get() references with form_data.get()
+    genes_text  = form_data.get("genes", "").strip()
     query_genes = [g.strip().replace("\r", "") for g in genes_text.split("\n") if g.strip()]
     if not query_genes:
-        return jsonify({"error": "No genes provided."}), 400
+        return _fail_job(job_id, "No genes provided.")
 
-    p_value_type   = form_data.get("evaluation", "Bonferroni") #jp
-    p_value_cutoff = float(form_data.get("pvalue", 0.05)) #jp
+    p_value_type   = form_data.get("evaluation", "Bonferroni")
+    p_value_cutoff = float(form_data.get("pvalue", 0.05))
 
-    gene_model_df    = pd.read_csv(B73_GENE_MODEL_FILE, sep="\t")
+    try:
+        gene_model_df = pd.read_csv(B73_GENE_MODEL_FILE, sep="\t")
+    except FileNotFoundError as e:
+        return _fail_job(job_id, str(e))
     background_genes = set(gene_model_df["GENE_MODEL"].values)
 
     selected_ontologies = {}
     for key in ["go-ontology", "pathway-ontology", "ec-ontology", "domain-ontology",
-                "scatac-ontology", "loci-ontology", "traits-ontology", "deeploc-ontology"]:
+                "scatac-ontology", "genefamily-ontology", "traits-ontology", "deeploc-ontology"]:
         ontology_name = form_data.get(key)
         if ontology_name and ontology_name in B73_ONTOLOGY_FILES:
             selected_ontologies[ontology_name] = B73_ONTOLOGY_FILES[ontology_name]
 
     if not selected_ontologies:
-        return jsonify({"error": "No ontologies selected."}), 400
+        return _fail_job(job_id, "No ontologies selected.")
 
     all_results = {}
     for ontology_name, filepath in selected_ontologies.items():
@@ -555,16 +571,66 @@ def upload(job_id, form_data):
                 filepath, query_genes, background_genes, p_value_type, p_value_cutoff
             )
         except FileNotFoundError as e:
-            jobs[job_id] = {"status": "completed", "data": jsonify({"error": str(e)})} #jp - update job status with error
-           # return jsonify({"error": str(e)}), 500
+            return _fail_job(job_id, str(e))
         except Exception as e:
             import traceback; traceback.print_exc()
-            jobs[job_id] = {"status": "completed", "data": jsonify({"error": f"Error running enrichment for {ontology_name}: {str(e)}"})} #jp - update job status with error
-           # return jsonify({"error": f"Error running enrichment for {ontology_name}: {str(e)}"}), 500
+            return _fail_job(job_id, f"Error running enrichment for {ontology_name}: {str(e)}")
 
-    jobs[job_id] = {"status": "completed", "data": all_results} #jp - update job status with completed results
+    jobs[job_id] = {"status": "completed", "data": all_results}
     print(f"Job {job_id} successfully completed computation.")
-   # return jsonify(all_results)
+
+
+#jp - Step 2b: non-B73 enrichment, run in a background thread dispatched from start_query()
+def run_nonb73_enrichment_job(job_id, form_data):
+
+    print("Non-B73 upload route called")
+    for key, value in form_data.items():
+        print(f"  {key}: {value}")
+
+    background = form_data.get("background", "").strip()
+    if background not in NON_B73_GENOTYPES:
+        return _fail_job(job_id, f"Unknown background: '{background}'.")
+
+    genes_text  = form_data.get("genes", "").strip()
+    query_genes = [g.strip().replace("\r", "") for g in genes_text.split("\n") if g.strip()]
+    if not query_genes:
+        return _fail_job(job_id, "No genes provided.")
+
+    p_value_type   = form_data.get("evaluation", "Bonferroni")
+    p_value_cutoff = float(form_data.get("pvalue", 0.05))
+
+    bg_file = f"{NON_B73_DIR}/{background}.tsv"
+    try:
+        gene_model_df    = pd.read_csv(bg_file, sep="\t")
+        background_genes = set(gene_model_df["GENE_MODEL"].values)
+    except FileNotFoundError:
+        return _fail_job(job_id, f"Background file not found: {bg_file}")
+
+    selected_ontologies = {}
+    for key in ["go-ontology", "ec-ontology", "domain-ontology", "deeploc-ontology"]:
+        ontology_name = form_data.get(key)
+        if ontology_name and ontology_name in NON_B73_ONTOLOGY_TEMPLATES:
+            filename = NON_B73_ONTOLOGY_TEMPLATES[ontology_name].format(genotype=background)
+            selected_ontologies[ontology_name] = f"{NON_B73_DIR}/{filename}"
+
+    if not selected_ontologies:
+        return _fail_job(job_id, "No ontologies selected.")
+
+    all_results = {}
+    for ontology_name, filepath in selected_ontologies.items():
+        try:
+            all_results[ontology_name] = run_enrichment(
+                filepath, query_genes, background_genes, p_value_type, p_value_cutoff
+            )
+        except FileNotFoundError as e:
+            return _fail_job(job_id, str(e))
+        except Exception as e:
+            import traceback; traceback.print_exc()
+            return _fail_job(job_id, f"Error running enrichment for {ontology_name}: {str(e)}")
+
+    jobs[job_id] = {"status": "completed", "data": all_results}
+    print(f"Job {job_id} successfully completed computation.")
+
 
 #jp - Return the status of the job when it gets polled every 5 seconds from the client (javascript)
 @app.route('/check_query/<job_id>', methods=['GET'])
@@ -573,59 +639,9 @@ def check_query(job_id):
 
     #jp - Remove job from the dictionary of pending jobs once it is completed
     if job["status"] == "completed":
-        jobs.pop(job_id, None) 
+        jobs.pop(job_id, None)
 
     return jsonify(job)
-
-
-@app.route("/upload_nonb73", methods=["POST"])
-def upload_nonb73():
-    print("Non-B73 upload route called")
-    for key, value in request.form.items():
-        print(f"  {key}: {value}")
-
-    background = request.form.get("background", "").strip()
-    if background not in NON_B73_GENOTYPES:
-        return jsonify({"error": f"Unknown background: '{background}'."}), 400
-
-    genes_text  = request.form.get("genes", "").strip()
-    query_genes = [g.strip().replace("\r", "") for g in genes_text.split("\n") if g.strip()]
-    if not query_genes:
-        return jsonify({"error": "No genes provided."}), 400
-
-    p_value_type   = request.form.get("evaluation", "Bonferroni")
-    p_value_cutoff = float(request.form.get("pvalue", 0.05))
-
-    bg_file = f"{NON_B73_DIR}/{background}.tsv"
-    try:
-        gene_model_df    = pd.read_csv(bg_file, sep="\t")
-        background_genes = set(gene_model_df["GENE_MODEL"].values)
-    except FileNotFoundError:
-        return jsonify({"error": f"Background file not found: {bg_file}"}), 500
-
-    selected_ontologies = {}
-    for key in ["go-ontology", "ec-ontology", "domain-ontology", "deeploc-ontology"]:
-        ontology_name = request.form.get(key)
-        if ontology_name and ontology_name in NON_B73_ONTOLOGY_TEMPLATES:
-            filename = NON_B73_ONTOLOGY_TEMPLATES[ontology_name].format(genotype=background)
-            selected_ontologies[ontology_name] = f"{NON_B73_DIR}/{filename}"
-
-    if not selected_ontologies:
-        return jsonify({"error": "No ontologies selected."}), 400
-
-    all_results = {}
-    for ontology_name, filepath in selected_ontologies.items():
-        try:
-            all_results[ontology_name] = run_enrichment(
-                filepath, query_genes, background_genes, p_value_type, p_value_cutoff
-            )
-        except FileNotFoundError as e:
-            return jsonify({"error": str(e)}), 500
-        except Exception as e:
-            import traceback; traceback.print_exc()
-            return jsonify({"error": f"Error running enrichment for {ontology_name}: {str(e)}"}), 500
-
-    return jsonify(all_results)
 
 
 if __name__ == "__main__":

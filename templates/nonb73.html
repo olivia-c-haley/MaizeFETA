@@ -1123,21 +1123,34 @@ document.getElementById("enrichment-form").addEventListener("submit", async func
     .then(res => res.json())
     .then(data => {
         const jobId = data.job_id;
-        let time_elapsed = 0;  
+        let time_elapsed = 0;
         // Step 2: Poll the server every 5 seconds until it's finished
         const pollInterval = setInterval(() => {
             fetch(`/check_query/${jobId}`)
             .then(res => res.json())
             .then(jobStatus => {
-    time_elapsed += 5;
-        panel.innerHTML = `<div style="text-align:center;padding:4rem 2rem;"><div class='spinner' style="margin:0 auto 1rem;"></div><p style="font-size:0.875rem;color:var(--green)">Running enrichment analysis…</p><p style="font-size:0.875rem;color:var(--green)">Time elapsed: <span style='color:#AA0000;'>${time_elapsed} seconds</span>.</p><p style="font-size:0.875rem;color:var(--green)">Large queries may take up to several minutes to complete.</p></div>`;
+                time_elapsed += 5;
+                panel.innerHTML = `<div style="text-align:center;padding:4rem 2rem;"><div class='spinner' style="margin:0 auto 1rem;"></div><p style="font-size:0.875rem;color:var(--green)">Running enrichment analysis…</p><p style="font-size:0.875rem;color:var(--green)">Time elapsed: <span style='color:#AA0000;'>${time_elapsed} seconds</span>.</p><p style="font-size:0.875rem;color:var(--green)">Large queries may take up to several minutes to complete.</p></div>`;
                 if (jobStatus.status === 'completed') {
-        panel.innerHTML = "";
                     clearInterval(pollInterval);
+                    btn.disabled = false;
+                    panel.innerHTML = "";
+                    if (jobStatus.data && jobStatus.data.error) {
+                        panel.innerHTML = `<p style="color:var(--red-soft);padding:2rem;">${jobStatus.data.error}</p>`;
+                        return;
+                    }
                     lastResults = jobStatus.data;
                     renderResults(jobStatus.data, panel);
+                } else if (jobStatus.status === 'not_found') {
+                    clearInterval(pollInterval);
+                    btn.disabled = false;
+                    panel.innerHTML = `<p style="color:var(--red-soft);padding:2rem;">Job not found — it may have expired. Please try again.</p>`;
                 }
-
+            })
+            .catch(err => {
+                clearInterval(pollInterval);
+                btn.disabled = false;
+                panel.innerHTML = `<p style="color:var(--red-soft);padding:2rem;">Network error while checking query status: ${err}</p>`;
             });
         }, 5000); // Check every 5 seconds
       })
@@ -1694,8 +1707,20 @@ function buildCnet(containerId, rows) {
 
   // ── Sizing helpers ──
   const FONT_NAME = 12, FONT_ID = 11, PAD_X = 12, PAD_Y = 8, LINE_GAP = 4;
-  const maxLogP = Math.max(...termNodes.map(n => n.logP));
-  const termColor = d3.scaleSequential(d3.interpolate("#a8d5be", "#2e5c2c")).domain([0, maxLogP]);
+
+  // Separate color scales for over- and under-enriched terms, both driven by
+  // −log₁₀(adj. p-value) — darker = more significant. Matches the Dot Plot's
+  // color convention so the same shade means the same thing across figures.
+  const overTermNodes  = termNodes.filter(n => n.type === "overenriched" || n.type !== "underenriched");
+  const underTermNodes = termNodes.filter(n => n.type === "underenriched");
+  const overLogPsCnet  = overTermNodes.map(n => n.logP);
+  const underLogPsCnet = underTermNodes.map(n => n.logP);
+  const overExtentCnet  = d3.extent(overLogPsCnet.length  ? overLogPsCnet  : [0, 1]);
+  const underExtentCnet = d3.extent(underLogPsCnet.length ? underLogPsCnet : [0, 1]);
+
+  const overTermColor  = d3.scaleSequential(d3.interpolate("#a8d5be", "#2e5c2c")).domain(overExtentCnet);
+  const underTermColor = d3.scaleSequential(d3.interpolate("#fde8c8", "#a84800")).domain(underExtentCnet);
+  const termColor = d => d.type === "underenriched" ? underTermColor(d.logP) : overTermColor(d.logP);
 
   function wrapWords(str, maxChars) {
     const words = str.split(" ");
@@ -1809,7 +1834,7 @@ function buildCnet(containerId, rows) {
     .attr("width",  d => d.rectW)
     .attr("height", d => d.rectH)
     .attr("rx", 8).attr("ry", 8)
-    .attr("fill", d => d.type === "underenriched" ? "#d47800" : termColor(d.logP))
+    .attr("fill", d => termColor(d))
     .attr("stroke", "#fff").attr("stroke-width", 2);
 
   // ID line (top, monospace, slightly smaller)
@@ -1884,6 +1909,79 @@ function buildCnet(containerId, rows) {
     .attr("fill", "#888")
     .attr("pointer-events", "none")
     .text(d => d.label);
+
+  // ── Color-scale legend(s) — fixed overlay, NOT inside zoomG, so panning/zooming
+  // the network doesn't move them. Mirrors the Dot Plot's draggable gradient bars,
+  // with a separate bar for over- and under-enriched terms since they use distinct scales. ──
+  const cnetDefs = svg.append("defs");
+
+  function makeLegendDraggable(sel) {
+    sel.style("cursor", "grab")
+      .call(d3.drag()
+        .on("start", function(event) {
+          event.sourceEvent.stopPropagation(); // don't let the graph's pan/zoom eat this gesture
+          d3.select(this).style("cursor", "grabbing").raise();
+        })
+        .on("drag", function(event) {
+          const t = d3.select(this).attr("transform");
+          const m = /translate\(([^,]+),([^)]+)\)/.exec(t);
+          const cx = m ? +m[1] : 0, cy = m ? +m[2] : 0;
+          d3.select(this).attr("transform", `translate(${cx + event.dx},${cy + event.dy})`);
+        })
+        .on("end", function() { d3.select(this).style("cursor", "grab"); })
+      );
+  }
+
+  function drawCnetColorLegend(x, y, gradId, colorHigh, colorLow, extent, title) {
+    const grad = cnetDefs.append("linearGradient")
+      .attr("id", gradId).attr("x1", "0%").attr("x2", "0%").attr("y1", "0%").attr("y2", "100%");
+    grad.append("stop").attr("offset", "0%").attr("stop-color", colorHigh);
+    grad.append("stop").attr("offset", "100%").attr("stop-color", colorLow);
+
+    // Vertical rhythm: title → subtitle → bar → labels, each with its own
+    // breathing room instead of the previous cramped 11px/10px gaps.
+    const TITLE_Y    = 8;
+    const SUBTITLE_Y = TITLE_Y + 18;   // 26 — clear of the bold title's descenders
+    const BAR_Y      = SUBTITLE_Y + 14; // 40 — clear of the subtitle before the bar starts
+    const BAR_H      = 70;
+    const BOX_W = 104, BOX_H = 148;
+
+    const clg = svg.append("g").attr("class", "cnet-color-legend")
+      .attr("transform", `translate(${x}, ${y})`);
+    clg.append("rect").attr("x", -10).attr("y", -10).attr("width", BOX_W).attr("height", BOX_H)
+      .attr("fill", "rgba(255,255,255,0.85)").attr("stroke", "#ddd").attr("rx", 6);
+    clg.append("text").attr("y", TITLE_Y).attr("font-size", 11).attr("font-weight", "bold").attr("fill", "#555").text(title);
+    clg.append("text").attr("x", 0).attr("y", SUBTITLE_Y).attr("font-size", 9).attr("fill", "#999").text("−log₁₀(p)");
+    clg.append("rect").attr("x", 0).attr("y", BAR_Y).attr("width", 12).attr("height", BAR_H)
+      .attr("fill", `url(#${gradId})`).attr("rx", 2);
+
+    const lo = extent[0], hi = extent[1];
+    const mid = (lo + hi) / 2;
+    const labels = (hi - lo < 0.001) ? [hi, null, lo] : [hi, mid, lo];
+    const labelStep = BAR_H / 2;
+    labels.forEach((v, i) => {
+      if (v === null) return;
+      clg.append("text").attr("x", 16).attr("y", BAR_Y + i * labelStep + 5)
+        .attr("font-size", 11).attr("fill", "#666").text(v.toFixed(2));
+    });
+    makeLegendDraggable(clg);
+    return clg;
+  }
+
+  const cnetLegends = {};
+  const CNET_LEGEND_SPACING = 158; // clears the 148px-tall legend box plus a 10px gap
+  if (overTermNodes.length > 0) {
+    cnetLegends.over = drawCnetColorLegend(
+      14, 14, `cnet-grad-over-${containerId}`, "#2e5c2c", "#a8d5be", overExtentCnet, "Over (enriched)"
+    );
+  }
+  if (underTermNodes.length > 0) {
+    cnetLegends.under = drawCnetColorLegend(
+      14, 14 + (overTermNodes.length > 0 ? CNET_LEGEND_SPACING : 0),
+      `cnet-grad-under-${containerId}`, "#a84800", "#fde8c8", underExtentCnet, "Under (enriched)"
+    );
+  }
+  container._cnetLegends = cnetLegends;
 
   container._geneLabelSel  = geneLabelSel;
   container._geneLabelsOn  = true;
@@ -2074,6 +2172,11 @@ function toggleUnderenriched(key) {
     // Fallback: just hide under-only genes
     container._zoomG.selectAll(".under-only-gene").attr("display", vis);
     container._zoomG.selectAll(".under-only-gene-label").attr("display", vis);
+  }
+
+  // Hide/show the under-enriched color-scale legend along with the nodes it describes.
+  if (container._cnetLegends && container._cnetLegends.under) {
+    container._cnetLegends.under.attr("display", vis);
   }
 
   const btn = document.getElementById(`cnet-under-toggle-${key}`);
@@ -2299,7 +2402,7 @@ document.getElementById("load-genes-btn").addEventListener("click", async functi
       if (data.genotype === "B73") {
         resultBox.className = "load-genes-result err";
         resultBox.innerHTML = `⚠ <strong>B73 background detected.</strong> These appear to be B73 gene models. `
-          + `Please use the <a href="/" style="color:#d47800;font-weight:600">B73 Enrichment page</a> instead.`;
+          + `Please use the <a href="/index" style="color:#d47800;font-weight:600">B73 Enrichment page</a> instead.`;
         resultBox.style.display = "block";
         return;
       }
