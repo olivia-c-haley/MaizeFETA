@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FETA Developer Guide — MaizeGDB</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1c1c14;
+      --paper: #f4f2eb;
+      --cream: #f0ead8;
+      --gold: #e8b84b;
+      --gold-dark: #c49428;
+      --sky-pale: #d8eff5;
+      --sky-dark: #4a9ab0;
+      --green: #407F3D;
+      --green-dark: #2e5c2c;
+      --green-light: #5a9e57;
+      --green-pale: #d6ecd5;
+      --red-soft: #c0392b;
+      --border: #d4cebc;
+      --shadow: rgba(45,92,44,0.13);
+      --code-bg: #1e2a1c;
+      --code-text: #a8d8a8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Instrument Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      background: var(--green-dark);
+      color: rgba(255,255,255,0.6);
+      font-size: 0.75rem;
+      font-family: 'DM Mono', monospace;
+      padding: 0.4rem 2rem;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .topbar strong { color: var(--gold); }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: 0 2px 12px var(--shadow);
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+    }
+    .nav-brand-badge {
+      background: var(--gold);
+      color: var(--green-dark);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .nav-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.15rem;
+    }
+    .nav-links a {
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.4rem 0.8rem;
+      border-radius: 5px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-links a:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+    /* ── LAYOUT ── */
+    .shell {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--cream);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 0;
+      position: sticky;
+      top: 52px;
+      height: calc(100vh - 52px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: block;
+    }
+    .sidebar-section {
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .sidebar-heading {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #999;
+      padding: 0.9rem 1.25rem 0.35rem;
+    }
+    .sidebar-link {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding: 0.45rem 1.25rem;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: #555;
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      white-space: normal;
+      word-break: normal;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .sidebar-link:hover {
+      background: var(--green-pale);
+      color: var(--green-dark);
+      border-left-color: var(--green-light);
+    }
+    .sidebar-link.active {
+      background: var(--green-pale);
+      color: var(--green-dark);
+      font-weight: 600;
+      border-left-color: var(--green);
+    }
+    .sidebar-link .icon {
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+      opacity: 0.7;
+    }
+
+    /* ── CONTENT ── */
+    .content {
+      flex: 1;
+      min-width: 0;
+      padding: 2.5rem 3rem;
+      max-width: 860px;
+    }
+
+    /* ── SECTIONS ── */
+    .wiki-section {
+      margin-bottom: 3.5rem;
+      scroll-margin-top: 70px;
+    }
+
+    .section-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--green-light);
+      margin-bottom: 0.4rem;
+    }
+    .section-title {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 0.4rem;
+      line-height: 1.2;
+    }
+    .section-desc {
+      font-size: 0.95rem;
+      color: black;
+      line-height: 1.65;
+      margin-bottom: 1.5rem;
+      max-width: 640px;
+    }
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0 0 1.5rem;
+    }
+
+    /* ── STEPS ── */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 0 1rem;
+      align-items: start;
+    }
+    .step-num {
+      width: 36px;
+      height: 36px;
+      background: var(--green);
+      color: #fff;
+      border-radius: 50%;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .step-body {}
+    .step-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 0.3rem;
+      color: var(--ink);
+    }
+    .step-text {
+      font-size: 0.875rem;
+      line-height: 1.65;
+      color: #444;
+    }
+    .step-text + .step-text { margin-top: 0.4rem; }
+
+    /* ── CODE BLOCKS ── */
+    .code-block {
+      background: var(--code-bg);
+      border-radius: 8px;
+      margin: 0.75rem 0;
+      overflow: hidden;
+    }
+    .code-label {
+      background: rgba(255,255,255,0.06);
+      padding: 0.4rem 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    pre {
+      padding: 1rem 1.25rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.65;
+      color: var(--code-text);
+      overflow-x: auto;
+      margin: 0;
+      white-space: pre;
+    }
+    code {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85em;
+      background: var(--green-pale);
+      color: var(--green-dark);
+      padding: 0.1em 0.4em;
+      border-radius: 3px;
+    }
+
+    /* comment-colored tokens */
+    .c { color: #6a9a6a; }
+    /* keyword/key colored */
+    .k { color: #88c8f0; }
+    /* string */
+    .s { color: #f0c888; }
+    /* value/number */
+    .v { color: #f0a898; }
+
+    /* ── CALLOUT BOXES ── */
+    .callout {
+      border-radius: 8px;
+      padding: 0.9rem 1.1rem;
+      margin: 0.9rem 0;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+    .callout-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .callout-body { flex: 1; }
+    .callout-body strong { display: block; margin-bottom: 0.2rem; font-size: 0.88rem; }
+    .callout.tip { background: var(--green-pale); border: 1px solid #9acea0; }
+    .callout.tip .callout-body strong { color: var(--green-dark); }
+    .callout.warning { background: #fff8e6; border: 1px solid #e8c84a; }
+    .callout.warning .callout-body strong { color: #7a5500; }
+    .callout.info { background: var(--sky-pale); border: 1px solid #7ac8e0; }
+    .callout.info .callout-body strong { color: #1a5f70; }
+
+    /* ── FILE PATHS ── */
+    .file-tree {
+      background: var(--code-bg);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.9;
+      color: #aac8aa;
+      margin: 0.75rem 0;
+    }
+    .file-tree .dir { color: #88c8f0; }
+    .file-tree .file { color: #f0e8c0; }
+    .file-tree .comment { color: #6a9a6a; }
+
+    /* ── MAPPING TABLE ── */
+    .map-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin: 0.75rem 0 1rem;
+    }
+    .map-table thead tr { background: var(--green); }
+    .map-table thead th {
+      padding: 0.55rem 0.9rem;
+      text-align: left;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    .map-table tbody tr { border-bottom: 1px solid var(--border); }
+    .map-table tbody tr:last-child { border-bottom: none; }
+    .map-table tbody tr:hover { background: var(--sky-pale); }
+    .map-table tbody td {
+      padding: 0.5rem 0.9rem;
+      vertical-align: top;
+    }
+    .map-table td:first-child {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--green-dark);
+      white-space: nowrap;
+    }
+    .map-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    /* ── STYLED NUMBERING ── */
+    .step-circle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: #407F3D;
+        color: #fff;
+        font-size: 0.8rem;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    /* ── INLINE TAG ── */
+    .tag {
+      display: inline-block;
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+    }
+    .tag-html { background: #fde8b0; color: #7a4e00; }
+    .tag-py   { background: #d8eaf8; color: #1a4a6e; }
+    .tag-both { background: var(--green-pale); color: var(--green-dark); }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, var(--green-dark) 0%, #3a6e37 60%, #407F3D 100%);
+      padding: 3rem 3rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+    }
+    .hero h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.5rem;
+      line-height: 1.15;
+    }
+    .hero h1 em { color: var(--gold); font-style: normal; }
+    .hero-sub {
+      color: rgba(255,255,255,0.6);
+      font-size: 0.9rem;
+      max-width: 540px;
+      line-height: 1.65;
+    }
+    .hero-chips {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 1.25rem;
+    }
+    .hero-chip {
+      background: rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.85);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.25rem 0.75rem;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--green-dark);
+      color: rgba(255,255,255,0.45);
+      padding: 1rem 2rem;
+      font-size: 0.78rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    footer a { color: rgba(255,255,255,0.6); text-decoration: none; }
+    footer a:hover { color: #fff; }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .content { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <span>📘 Internal Guide — <strong>FETA</strong> · Functional Enrichment Term Analysis</span>
+  <span>· Developed for MaizeGDB Use · </span>
+</div>
+
+<nav>
+  <a class="nav-brand" href="https://maizegdb.org">
+    <span class="nav-brand-badge">MaizeGDB ↗</span>
+    <span class="nav-title">FETA Developer Guide</span>
+  </a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Maintaining &amp; Growing <em>FETA</em></h1>
+    <p class="hero-sub">Step-by-step documentation and guidance for the most common maintenance tasks such as expanding new ontologies and categories, expanding the analyses available in the Other Analytics tab, and documenting new data types on the Data Sources page.</p>
+
+    <div class="hero-chips">
+        <a href="https://github.com/olivia-c-haley/MaizeFETA" class="hero-chip">FETA GitHub</a>
+        <a href="https://feta.maizegdb.org" class="hero-chip">FETA Homepage</a>
+        <a href="#updates-log" class="hero-chip">Last Updated: July 1, 2026</a>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- SIDEBAR NAV -->
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-heading">Overview</div>
+      <a href="#architecture" class="sidebar-link"><span class="icon">🗂</span> App Architecture</a>
+      <a href="#enrichment-pipeline" class="sidebar-link"><span class="icon">📄</span> Enrichment Pipeline</a>
+      <a href="#tsv-format" class="sidebar-link"><span class="icon">📄</span> Data Source File Format</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-heading">How-to Guides</div>
+      <a href="#add-category" class="sidebar-link"><span class="icon">🏷</span> Add an Ontology Category</a>
+      <a href="#add-ontology" class="sidebar-link"><span class="icon">➕</span> Add an Ontology</a>
+      <a href="#add-analysis" class="sidebar-link"><span class="icon">🔬</span> Add to Other Analysis</a>
+      <a href="#add-datasource" class="sidebar-link"><span class="icon">📚</span> Add to Data Sources</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-heading">Reference</div>
+      <a href="#key-ids" class="sidebar-link"><span class="icon">🔑</span> Key IDs &amp; Names</a>
+      <a href="#checklist" class="sidebar-link"><span class="icon">✅</span> Change Checklist</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-heading">Other</div>
+      <a href="#updates-log" class="sidebar-link"><span class="icon">ℹ️</span> Updates Log</a>    
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="content">
+
+    <!-- ══════════════════════════════════════════
+         ARCHITECTURE
+    ══════════════════════════════════════════ -->
+    <section class="wiki-section" id="architecture">
+      <div class="section-eyebrow">Overview</div>
+      <h2 class="section-title">Application Architecture</h2>
+      <hr class="section-divider">
+      <p class="section-desc">FETA is a Flask application. The Python backend holds all data-file paths and enrichment logic. The HTML templates are Jinja2 and hold the UI, form controls, and JavaScript visualization engine. There is no database — the annotation data lives in TSV files on disk. Below is an overview of how the data, HTML, and Flask app is currently stored.</p>
+
+      <div class="file-tree">
+        <span class="dir">feta/</span><br>
+        ├── <span class="file">flask_render.py</span>          <span class="comment"># all routes, data paths, enrichment math</span><br>
+        ├── <span class="dir">data/</span><br>
+        │   ├── <span class="dir">B73/</span>                     <span class="comment"># B73-specific TSV annotation files</span><br>
+        │   ├── <span class="dir">nonB73/</span>                  <span class="comment"># NAM genome TSV files (flat, {genome}_*.tsv)</span><br>
+        │   ├── <span class="file">genomes.txt</span>            <span class="comment"># PREFIX → GENOTYPE lookup table</span><br>
+        │   └── <span class="file">rnaseq_studies.txt</span>       <span class="comment"># RNA-Seq study registry</span><br>
+        └── <span class="dir">templates/</span><br>
+        │   ├── <span class="file">landing.html</span>             <span class="comment"># home page</span><br>
+        │   ├── <span class="file">index.html</span>               <span class="comment"># B73 enrichment page</span><br>
+        │   ├── <span class="file">nonb73.html</span>              <span class="comment"># Non-B73 enrichment page</span><br>
+        │   ├── <span class="file">analytics.html</span>           <span class="comment"># Other Analytics page</span><br>
+        │   ├── <span class="file">rnaseq.html</span>              <span class="comment"># RNA-Seq Analysis page</span><br>
+        │   ├── <span class="file">data_sources.html</span>        <span class="comment"># Data Sources reference page</span><br>
+        │   └── <span class="file">faq.html</span>                 <span class="comment"># FAQ page</span>
+      </div>
+
+      <div class="callout info">
+        <span class="callout-icon">ℹ️</span>
+        <div class="callout-body">
+          <strong>B73 vs Non-B73</strong>
+          B73 ontology files live in <code>data/B73/</code> and are registered in the <code>B73_ONTOLOGY_FILES</code> dict. Non-B73 files live flat in <code>data/nonB73/</code> with a <code>{genome}_</code> prefix and are registered in <code>NON_B73_ONTOLOGY_TEMPLATES</code>. Not every ontology is available for non-B73 genomes.
+        </div>
+      </div>
+    </section>
+
+    <section class="wiki-section" id="enrichment-pipeline">
+        <div class="section-eyebrow">Overview</div>
+        <h2 class="section-title">Enrichment Pipeline</h2>
+        <hr class="section-divider">
+
+        <p class="section-desc" style="margin-top:1rem;"> <span class="step-circle">1</span> When a user submits the enrichment form, the gene list and selected options are sent to the Flask server via an HTTP POST request — either to <code>/upload</code> for B73 genes or <code>/upload_nonb73</code> for non-B73 genomes.</p>
+
+        <p class="section-desc" style="margin-top:1rem;"><span class="step-circle">2</span> On the server, the <code>run_enrichment()</code> function loads a background annotation file (TSV format) that maps every gene in the reference genome to its functional terms (GO terms, KEGG pathways, Pfam domains, etc.). For each term, it runs Fisher's exact test to determine whether that term appears more or less often in the query gene list than would be expected by chance across the whole genome.</p>
+
+        <p class="section-desc" style="margin-top:1rem;"><span class="step-circle">3</span>The resulting p-values are then corrected for multiple testing using either Bonferroni or Benjamini-Hochberg correction, depending on what the user selected. Terms that pass the significance cutoff are flagged as either over-enriched or under-enriched.</p>
+
+        <p class="section-desc" style="margin-top:1rem;"><span class="step-circle">4</span>The significant results are returned to the browser as a JSON object. The JavaScript visualization engine then uses this to populate the results panel with sortable data tables, bar charts, dot plots, and CNET network graphs, each organized into its own tab by ontology type.</p>
+
+        <div class="callout info">
+            <span class="callout-icon">ℹ️</span>
+            <div class="callout-body">
+                <strong>Note:</strong> As of the current version, the pipeline uses a polling architecture. Rather than waiting for <code>run_enrichment()</code> to finish before responding, the server immediately returns a job ID via <code>/start_query</code>, and the browser checks <code>/check_query/{job_id}</code> every 5 seconds until the job is complete. This prevents browser timeouts on large queries.
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         DATA SOURCES (TSV) FORMAT
+    ══════════════════════════════════════════ -->
+    <section class="wiki-section" id="tsv-format">
+      <div class="section-eyebrow">Overview</div>
+      <h2 class="section-title">Data Source File Format</h2>
+      <hr class="section-divider">
+      <p class="section-desc">Every annotation file read by <code>run_enrichment()</code> must be a tab-separated file with exactly three columns. The column names are case-sensitive. The columns also <strong>MUST</strong> have names.</p>
+
+      <div class="map-table-wrap">
+        <table class="map-table">
+          <thead>
+            <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>GENE_MODEL</td><td>string</td><td>Semicolon-separated list of gene model IDs belonging to this term (e.g. <code>Zm00001eb001234;Zm00001eb005678</code>)</td></tr>
+            <tr><td>LABEL</td><td>string</td><td>Short identifier for the term (e.g. a GO accession like <code>GO:0006915</code>, or a pathway ID). Displayed in results tables.</td></tr>
+            <tr><td>NAME</td><td>string</td><td>Human-readable name for the term (e.g. <code>apoptotic process</code>). This is also displayed alongside the label in the results.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">example — go_terms.tsv</div>
+        <pre><span class="k">GENE_MODEL</span>	<span class="k">LABEL</span>	<span class="k">NAME</span>
+<span class="v">Zm00001eb001234;Zm00001eb009876</span>	<span class="s">GO:0006915</span>	<span class="s">apoptotic process</span>
+<span class="v">Zm00001eb003344</span>	<span class="s">GO:0003677</span>	<span class="s">DNA binding</span></pre>
+      </div>
+
+      <div class="callout warning">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">
+          <strong>No header variation</strong>
+          The parser calls <code>pd.read_csv(file, sep="\t")</code> and then accesses <code>row["GENE_MODEL"]</code>, <code>row["LABEL"]</code>, and <code>row["NAME"]</code> by name. Any deviation from these exact column names will cause a <code>KeyError</code> at runtime. You may certainly have more columns, for metadata purposes for example, but these will not be read in. 
+        </div>
+      </div>
+    
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         ADD AN ONTOLOGY CATEGORY
+    ══════════════════════════════════════════ -->
+    <section class="wiki-section" id="add-category">
+      <div class="section-eyebrow">How-to Guide</div>
+      <h2 class="section-title">Add an Ontology Category</h2>
+      <hr class="section-divider">
+      <p class="section-desc">An <em>ontology category</em> is a checkbox row in the sidebar of the enrichment pages (e.g. "GO Terms", "Pathway", "Protein Domains"). Adding a new category means adding a checkbox and dropdown in the HTML, wiring the form key in the Flask route, and optionally exposing it on the Non-B73 page too. The suggested steps for adding a category are below.</p>
+      
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Add the HTML row in <code>index.html</code> <span class="tag tag-html">HTML</span></div>
+            <p class="step-text">Find the block of <code>.ontology-row</code> divs inside <code>&lt;!-- Step 2 --&gt;</code> in <code>index.html</code>. Copy any existing row and change the checkbox <code>value</code>, the <code>name</code> attribute on the <code>&lt;select&gt;</code>, and the label text. The <code>select</code> is intentionally left empty for now — you'll add options in the next guide.</p>
+            <div class="code-block">
+              <div class="code-label">templates/index.html — inside Step 2 block</div>
+              <pre><span class="c">&lt;!-- NEW CATEGORY: My New Category --&gt;</span>
+&lt;<span class="k">div</span> class=<span class="s">"ontology-row"</span>&gt;
+  &lt;<span class="k">label</span>&gt;
+    &lt;<span class="k">input</span> type=<span class="s">"checkbox"</span> name=<span class="s">"analysis"</span> value=<span class="s">"mynewcategory"</span>&gt;
+    My New Category
+  &lt;/<span class="k">label</span>&gt;
+  &lt;<span class="k">select</span> name=<span class="s">"mynewcategory-ontology"</span> disabled&gt;
+    &lt;<span class="k">option</span> value=<span class="s">""</span> disabled selected hidden&gt;Select ontology…&lt;/<span class="k">option</span>&gt;
+    <span class="c">&lt;!-- options added in step 3 --&gt;</span>
+  &lt;/<span class="k">select</span>&gt;
+&lt;/<span class="k">div</span>&gt;</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Wire the JavaScript checkbox toggle</div>
+            <p class="step-text">Search <code>index.html</code> for the JavaScript section that handles checkbox → select enable/disable. It follows a consistent pattern. Add an entry matching your new checkbox value:</p>
+            <div class="code-block">
+              <div class="code-label">templates/index.html — JS section</div>
+              <pre><span class="c">// Find the object that maps checkbox values to select names, e.g.:</span>
+const ontologySelects = {
+  <span class="s">"go"</span>:             <span class="s">"go-ontology"</span>,
+  <span class="s">"pathway"</span>:        <span class="s">"pathway-ontology"</span>,
+  <span class="c">// ... existing entries ...</span>
+  <span class="s">"mynewcategory"</span>:  <span class="s">"mynewcategory-ontology"</span>,  <span class="c">// ← ADD THIS</span>
+};</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Register the form key in the Flask <code>/upload</code> route <span class="tag tag-py">Python</span></div>
+            <p class="step-text">Open <code>flask_render.py</code>. In the <code>upload()</code> function, find the list of form keys that are iterated to build <code>selected_ontologies</code>. Add your new category key:</p>
+            <div class="code-block">
+              <div class="code-label">flask_render.py — upload() function</div>
+              <pre>selected_ontologies = {}
+for key in [
+    <span class="s">"go-ontology"</span>,
+    <span class="s">"pathway-ontology"</span>,
+    <span class="s">"ec-ontology"</span>,
+    <span class="s">"domain-ontology"</span>,
+    <span class="s">"scatac-ontology"</span>,
+    <span class="s">"loci-ontology"</span>,
+    <span class="s">"traits-ontology"</span>,
+    <span class="s">"deeploc-ontology"</span>,
+    <span class="s">"mynewcategory-ontology"</span>,  <span class="c"># ← ADD THIS</span>
+]:</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Add a display label for results tabs <span class="tag tag-html">HTML</span></div>
+            <p class="step-text">In <code>index.html</code>, locate the <code>ONTOLOGY_LABELS</code> JavaScript constant. This maps internal ontology keys to the human-readable tab label shown in results. Add your new ontology key here (you'll add the actual ontology keys in the next guide):</p>
+            <div class="code-block">
+              <div class="code-label">templates/index.html — ONTOLOGY_LABELS constant</div>
+              <pre>const ONTOLOGY_LABELS = {
+  <span class="s">"gomap"</span>:           <span class="s">"GOMAP"</span>,
+  <span class="c">// ... existing entries ...</span>
+  <span class="s">"mynewontologykey"</span>: <span class="s">"My New Ontology Display Name"</span>,  <span class="c">// ← ADD THIS</span>
+};</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <div class="step-title">Mirror to <code>nonb73.html</code> if applicable</div>
+            <p class="step-text">If the new category will also be available for non-B73 genomes, repeat steps 1–4 in <code>nonb73.html</code> and add the key to the <code>upload_nonb73()</code> route's form-key list in <code>flask_render.py</code>.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="callout tip" style="margin-top:1.25rem;">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">
+          <strong>Naming convention</strong>
+          The select <code>name</code> attribute should follow the pattern <code>{category}-ontology</code> (e.g. <code>traits-ontology</code>). The checkbox <code>value</code> is the short category slug (e.g. <code>traits</code>). Keep these consistent across both HTML files and the Python route.
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         ADD A NAMED ONTOLOGY
+    ══════════════════════════════════════════ -->
+    <section class="wiki-section" id="add-ontology">
+      <div class="section-eyebrow">How-to Guide</div>
+      <h2 class="section-title">Add a Named Ontology</h2>
+      <hr class="section-divider">
+      <p class="section-desc">A <em>named ontology</em> is a single selectable option inside a category dropdown (e.g. "GOMAP" inside "GO Terms", or "Pfam" inside "Protein Domains"). To add one, you register its data file in Python and add a dropdown option in HTML.</p>
+      
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Prepare and place the TSV file</div>
+            <p class="step-text">Make sure your annotation file follows the three-column TSV format described in the <a href="#tsv-format">Data Sources File Format</a> section. Place it in the correct directory according to the genome:</p>
+            <div class="map-table-wrap" style="margin-top:0.5rem;">
+              <table class="map-table">
+                <thead><tr><th>Genome</th><th>Directory</th><th>Filename convention</th></tr></thead>
+                <tbody>
+                  <tr><td>B73</td><td><code>data/B73/</code></td><td><code>myontology_v5.tsv</code></td></tr>
+                  <tr><td>Any other genome</td><td><code>data/nonB73/</code></td><td><code>{genome}_myontology.tsv</code> — one file per genome, same flat directory</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Register the file in <code>flask_render.py</code> <span class="tag tag-py">Python</span></div>
+            <p class="step-text">For B73, add an entry to the <code>B73_ONTOLOGY_FILES</code> dictionary at the top of the file. The key is the internal ID you'll use everywhere; the value is the file path.</p>
+            <div class="code-block">
+              <div class="code-label">flask_render.py — B73_ONTOLOGY_FILES</div>
+              <pre>B73_ONTOLOGY_FILES = {
+    <span class="s">"gomap"</span>:      <span class="s">f"{B73_DIR}/gomap_go_v5.tsv"</span>,
+    <span class="c"># ... existing entries ...</span>
+    <span class="s">"myontology"</span>: <span class="s">f"{B73_DIR}/myontology_v5.tsv"</span>,  <span class="c"># ← ADD THIS</span>
+}</pre>
+            </div>
+            <p class="step-text" style="margin-top:0.75rem;">For non-B73, add a template entry to <code>NON_B73_ONTOLOGY_TEMPLATES</code>. Use <code>{genome}</code> as the placeholder — Flask substitutes it at runtime.</p>
+            <div class="code-block">
+              <div class="code-label">flask_render.py — NON_B73_ONTOLOGY_TEMPLATES</div>
+              <pre>NON_B73_ONTOLOGY_TEMPLATES = {
+    <span class="s">"pannzergo"</span>:  <span class="s">"{genome}_pannzer_go.tsv"</span>,
+    <span class="c"># ... existing entries ...</span>
+    <span class="s">"myontology"</span>: <span class="s">"{genome}_myontology.tsv"</span>,  <span class="c"># ← ADD THIS</span>
+}</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Add the dropdown option in <code>index.html</code> <span class="tag tag-html">HTML</span></div>
+            <p class="step-text">Find the <code>&lt;select&gt;</code> element for the relevant category. Add a new <code>&lt;option&gt;</code>. The <code>value</code> must exactly match the key you registered in <code>B73_ONTOLOGY_FILES</code>.</p>
+            <div class="code-block">
+              <div class="code-label">templates/index.html — inside the relevant &lt;select&gt;</div>
+              <pre>&lt;<span class="k">select</span> name=<span class="s">"go-ontology"</span> disabled&gt;
+  &lt;<span class="k">option</span> value=<span class="s">""</span> disabled selected hidden&gt;Select ontology…&lt;/<span class="k">option</span>&gt;
+  &lt;<span class="k">option</span> value=<span class="s">"gomap"</span>&gt;GOMAP&lt;/<span class="k">option</span>&gt;
+  &lt;<span class="k">option</span> value=<span class="s">"pannzergo"</span>&gt;PANNZER&lt;/<span class="k">option</span>&gt;
+  &lt;<span class="k">option</span> value=<span class="s">"myontology"</span>&gt;My Ontology Display Name&lt;/<span class="k">option</span>&gt;  <span class="c">&lt;!-- ← ADD --&gt;</span>
+&lt;/<span class="k">select</span>&gt;</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Add the display label to <code>ONTOLOGY_LABELS</code> in <code>index.html</code></div>
+            <p class="step-text">Search <code>index.html</code> for the <code>ONTOLOGY_LABELS</code> JavaScript constant and add your key. This label appears in result tabs and TSV exports.</p>
+            <div class="code-block">
+              <div class="code-label">templates/index.html — ONTOLOGY_LABELS</div>
+              <pre>const ONTOLOGY_LABELS = {
+  <span class="s">"gomap"</span>:        <span class="s">"GOMAP"</span>,
+  <span class="c">// ...</span>
+  <span class="s">"myontology"</span>:   <span class="s">"My Ontology Display Name"</span>,  <span class="c">// ← ADD THIS</span>
+};</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <div class="step-title">Mirror to <code>nonb73.html</code> if applicable</div>
+            <p class="step-text">If the ontology is available for non-B73 genomes, repeat step 3 in <code>nonb73.html</code> for the appropriate category's <code>&lt;select&gt;</code>. The key must match what you registered in <code>NON_B73_ONTOLOGY_TEMPLATES</code>.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="callout tip" style="margin-top:1.25rem;">
+        <span class="callout-icon">🔍</span>
+        <div class="callout-body">
+          <strong>Quick sanity check</strong>
+          After adding, submit the enrichment form with the new ontology selected and a small gene list. If you get a 500 error, check that the TSV path is correct. If results come back empty, verify that gene model IDs in the TSV match the format of the background gene set exactly (including case).
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         ADD AN ANALYSIS (ANALYTICS PAGE)
+    ══════════════════════════════════════════ -->
+    <section class="wiki-section" id="add-analysis">
+      <div class="section-eyebrow">How-to Guide</div>
+      <h2 class="section-title">Add an Analysis to the Other Analytics Tab</h2>
+      <hr class="section-divider">
+      <p class="section-desc">The <strong>Other Analytics</strong> page (<code>analytics.html</code>) currently offers PSAURON Classification and Phylostratr Classification. Each analysis has a card in the sidebar, a Flask route that serves results, a results tab in the main panel, and a rendering function in JavaScript. Here's how to add a new one end-to-end.</p>
+      
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Prepare the data file(s)</div>
+            <p class="step-text">Provide a TSV for each supported genome. For B73, place it in <code>data/B73/</code>. For non-B73 genomes, place per-genome files in <code>data/nonB73/</code> using the <code>{genome}_myanalysis.tsv</code> naming convention.</p>
+            <p class="step-text">The file schema can differ from the enrichment TSV — it depends on what your analysis returns. Define it together with the route logic in the next step.</p>
+          </div>
+        </div>
+
+        <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <div class="step-title">Choose and implement your statistical approach <span class="tag tag-py">Python</span></div>
+              <p class="step-text">Before writing your Flask route, decide what kind of statistical test your analysis needs. This depends on the type of data in your TSV. The existing analyses demonstrate two common patterns:</p>
+          
+              <p class="step-text"><strong>a) Continuous scores</strong> — If your data assigns a numeric score to each gene (like PSAURON's 0–1 score), compare the query distribution against the background using distribution-based tests. Import only what you need:</p>
+              <div class="code-block">
+                <div class="code-label">flask_render.py — continuous score example</div>
+                <pre>import numpy as np
+          from scipy.stats import mannwhitneyu, ks_2samp
+          
+          query_scores = query_df[<span class="s">"SCORE"</span>].dropna().values
+          pop_scores   = pop_df[<span class="s">"SCORE"</span>].dropna().values
+          
+          <span class="c"># Mann-Whitney U: are query scores shifted higher or lower?</span>
+          mw_stat, mw_p = mannwhitneyu(query_scores, pop_scores, alternative=<span class="s">"two-sided"</span>)
+          
+          <span class="c"># Kolmogorov-Smirnov: does the overall distribution shape differ?</span>
+          ks_stat, ks_p = ks_2samp(query_scores, pop_scores)</pre>
+              </div>
+          
+              <p class="step-text"><strong>b) Categorical groups</strong> — If your data assigns each gene to a category or stratum (like Phylostratr's taxonomic age groups), test whether the query set is over- or under-represented in each category. Run Fisher's exact test per category, then correct for multiple testing:</p>
+              <div class="code-block">
+                <div class="code-label">flask_render.py — categorical group example</div>
+                <pre>from scipy.stats import fisher_exact, chi2_contingency
+          from statsmodels.stats.multitest import multipletests
+          
+          raw_pvals = []
+          for category in categories:
+              <span class="c"># Build a 2×2 table: in-category vs out, query vs background</span>
+              table = [[query_in, query_out],
+                       [pop_in,   pop_out]]
+              _, p = fisher_exact(table)
+              raw_pvals.append(p)
+          
+          <span class="c"># Correct for multiple testing across all categories</span>
+          adj_pvals = multipletests(raw_pvals, method=<span class="s">"fdr_bh"</span>)[1]
+          
+          <span class="c"># Optional: global chi-squared test across all categories at once</span>
+          _, chi2_p, _, _ = chi2_contingency(contingency_matrix)</pre>
+              </div>
+          
+              <p class="step-text"><strong>c) Proportion comparisons</strong> — If your data has a binary classification per gene (e.g. present/absent, true/false), use a chi-squared test to compare the proportion in your query set against the background:</p>
+              <div class="code-block">
+                <div class="code-label">flask_render.py — proportion comparison example</div>
+                <pre>from scipy.stats import chi2_contingency
+          
+          <span class="c"># 2×2: classified-true vs classified-false, query vs background</span>
+          contingency = [[query_true, query_false],
+                         [pop_true,   pop_false]]
+          _, chi2_p, _, _ = chi2_contingency(contingency)</pre>
+              </div>
+          
+              <p class="step-text">All numeric values returned to the browser must be cast to native Python types using <code>float()</code> or <code>int()</code> — numpy types will cause a JSON serialization error. These libraries are already available in the environment: <code>scipy.stats</code>, <code>statsmodels</code>, and <code>numpy</code>.</p>
+            </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Add helper functions and a Flask route <span class="tag tag-py">Python</span></div>
+            <p class="step-text">Follow the pattern of <code>psauron_file_for(genome)</code> and the <code>/psauron</code> route. Add a file-path helper and a new route that reads the gene list from <code>request.form</code>, detects the genome, loads the right file, and returns JSON.</p>
+            <div class="code-block">
+              <div class="code-label">flask_render.py — add below existing analysis helpers</div>
+              <pre><span class="c"># ── File-path helper ──────────────────────────────────────</span>
+def myanalysis_file_for(genome):
+    if genome == <span class="s">"B73"</span>:
+        return <span class="s">f"{B73_DIR}/myanalysis_v5.tsv"</span>
+    else:
+        return <span class="s">f"{NON_B73_DIR}/{genome}_myanalysis.tsv"</span>
+
+
+<span class="c"># ── Route ─────────────────────────────────────────────────</span>
+@app.route(<span class="s">"/myanalysis"</span>, methods=[<span class="s">"POST"</span>])
+def myanalysis():
+    import traceback
+    try:
+        genes_text  = request.form.get(<span class="s">"genes"</span>, <span class="s">""</span>).strip()
+        query_genes = [g.strip() for g in genes_text.split(<span class="s">"\n"</span>) if g.strip()]
+        genome, _ = detect_genome(query_genes)
+        if genome is None:
+            return jsonify({<span class="s">"error"</span>: <span class="s">"Could not detect genome."</span>}), 400
+
+        filepath = myanalysis_file_for(genome)
+        df = pd.read_csv(filepath, sep=<span class="s">"\t"</span>)
+
+        <span class="c"># TODO: implement your analysis logic here</span>
+        results = df.to_dict(orient=<span class="s">"records"</span>)
+        return jsonify({<span class="s">"genome"</span>: genome, <span class="s">"results"</span>: results})
+
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({<span class="s">"error"</span>: str(e)}), 500</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Add an analysis card in the sidebar <span class="tag tag-html">HTML</span></div>
+            <p class="step-text">In <code>analytics.html</code>, find the Step 2 block containing the existing <code>.analysis-card</code> divs. Add a new card below the last one. Give the checkbox a unique <code>id</code> and <code>value</code>.</p>
+            <div class="code-block">
+              <div class="code-label">templates/analytics.html — inside Step 2 block</div>
+              <pre>&lt;<span class="k">div</span> class=<span class="s">"analysis-card"</span> id=<span class="s">"card-myanalysis"</span>&gt;
+  &lt;<span class="k">label</span>&gt;
+    &lt;<span class="k">input</span> type=<span class="s">"checkbox"</span> id=<span class="s">"cb-myanalysis"</span> name=<span class="s">"analysis"</span>
+           value=<span class="s">"myanalysis"</span>
+           style=<span class="s">"accent-color:var(--sky-dark);width:15px;height:15px;
+                  cursor:pointer;flex-shrink:0;margin-top:2px;"</span>&gt;
+    &lt;<span class="k">div</span>&gt;
+      &lt;<span class="k">div</span> class=<span class="s">"analysis-card-title"</span>&gt;My Analysis Name&lt;/<span class="k">div</span>&gt;
+      &lt;<span class="k">div</span> class=<span class="s">"analysis-card-desc"</span>&gt;
+        Brief description of what this analysis does and what stats it shows.
+      &lt;/<span class="k">div</span>&gt;
+    &lt;/<span class="k">div</span>&gt;
+  &lt;/<span class="k">label</span>&gt;
+&lt;/<span class="k">div</span>&gt;</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Add the results tab and content container <span class="tag tag-html">HTML</span></div>
+            <p class="step-text">Find the <code>#tab-bar</code> div and the pair of <code>#tab-content-*</code> divs in <code>analytics.html</code>. Add a tab button and a content container for your new analysis:</p>
+            <div class="code-block">
+              <div class="code-label">templates/analytics.html — tab-bar and content divs</div>
+              <pre><span class="c">&lt;!-- tab button --&gt;</span>
+&lt;<span class="k">div</span> class=<span class="s">"tab-bar"</span> id=<span class="s">"tab-bar"</span> style=<span class="s">"display:none;"</span>&gt;
+  &lt;<span class="k">button</span> class=<span class="s">"tab-btn active"</span> id=<span class="s">"tab-psauron"</span>
+          onclick=<span class="s">"switchTab('psauron')"</span>&gt;PSAURON&lt;/<span class="k">button</span>&gt;
+  &lt;<span class="k">button</span> class=<span class="s">"tab-btn"</span> id=<span class="s">"tab-phylostratr"</span>
+          onclick=<span class="s">"switchTab('phylostratr')"</span>&gt;Phylostratr&lt;/<span class="k">button</span>&gt;
+  &lt;<span class="k">button</span> class=<span class="s">"tab-btn"</span> id=<span class="s">"tab-myanalysis"</span>
+          onclick=<span class="s">"switchTab('myanalysis')"</span>&gt;My Analysis&lt;/<span class="k">button</span>&gt;  <span class="c">&lt;!-- ← ADD --&gt;</span>
+&lt;/<span class="k">div</span>&gt;
+
+<span class="c">&lt;!-- content container (add after the existing ones) --&gt;</span>
+&lt;<span class="k">div</span> id=<span class="s">"tab-content-myanalysis"</span> class=<span class="s">"tab-content"</span> style=<span class="s">"display:none;"</span>&gt;&lt;/<span class="k">div</span>&gt;</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <div class="step-title">Wire up the JavaScript <span class="tag tag-html">HTML</span></div>
+            <p class="step-text">In the <code>&lt;script&gt;</code> block of <code>analytics.html</code>, make four additions:</p>
+            <p class="step-text"><strong>a)</strong> Add the card toggle listener:</p>
+            <div class="code-block">
+              <div class="code-label">analytics.html — JS: card toggle</div>
+              <pre>document.getElementById(<span class="s">"cb-myanalysis"</span>).addEventListener(<span class="s">"change"</span>, function() {
+  document.getElementById(<span class="s">"card-myanalysis"</span>).classList.toggle(<span class="s">"selected"</span>, this.checked);
+});</pre>
+            </div>
+            <p class="step-text"><strong>b)</strong> Add the checked variable and include it in the "at least one selected" guard:</p>
+            <div class="code-block">
+              <div class="code-label">analytics.html — JS: form submit guard</div>
+              <pre>const myanalysisChecked = document.getElementById(<span class="s">"cb-myanalysis"</span>).checked;
+if (!psauronChecked && !phylostratrChecked && !myanalysisChecked) {
+  warn.classList.add(<span class="s">"show"</span>); return;
+}</pre>
+            </div>
+            <p class="step-text"><strong>c)</strong> Add the fetch call alongside the others:</p>
+            <div class="code-block">
+              <div class="code-label">analytics.html — JS: fetch calls</div>
+              <pre>const fetches = {};
+if (psauronChecked)     fetches.psauron     = fetch(<span class="s">"/psauron"</span>,     { method: <span class="s">"POST"</span>, body: formData });
+if (phylostratrChecked) fetches.phylostratr = fetch(<span class="s">"/phylostratr"</span>, { method: <span class="s">"POST"</span>, body: formData });
+if (myanalysisChecked)  fetches.myanalysis  = fetch(<span class="s">"/myanalysis"</span>,  { method: <span class="s">"POST"</span>, body: formData }); <span class="c">// ← ADD</span></pre>
+            </div>
+            <p class="step-text"><strong>d)</strong> Add a rendering function that writes HTML into <code>#tab-content-myanalysis</code> using the JSON returned by your route. Model it after the existing <code>renderPsauron()</code> or <code>renderPhylostratr()</code> functions already in <code>analytics.html</code>.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <div class="step-title">Hide/show tabs correctly in <code>switchTab()</code></div>
+            <p class="step-text">Find the <code>switchTab()</code> function in <code>analytics.html</code>'s JavaScript. Add <code>'myanalysis'</code> to the list of known tab keys so the function can show and hide your tab correctly:</p>
+            <div class="code-block">
+              <div class="code-label">analytics.html — switchTab()</div>
+              <pre>function switchTab(name) {
+  const tabs = [<span class="s">'psauron'</span>, <span class="s">'phylostratr'</span>, <span class="s">'myanalysis'</span>];  <span class="c">// ← ADD 'myanalysis'</span>
+  tabs.forEach(t => {
+    document.getElementById(<span class="s">`tab-${t}`</span>)?.classList.toggle(<span class="s">'active'</span>, t === name);
+    document.getElementById(<span class="s">`tab-content-${t}`</span>).style.display = (t === name) ? <span class="s">'block'</span> : <span class="s">'none'</span>;
+  });
+}</pre>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         ADD A DATA SOURCE ENTRY
+    ══════════════════════════════════════════ -->
+    <section class="wiki-section" id="add-datasource">
+      <div class="section-eyebrow">How-to Guide</div>
+      <h2 class="section-title">Add a Data Source Entry</h2>
+      <hr class="section-divider">
+      <p class="section-desc">The <strong>Data Sources</strong> page (<code>data_sources.html</code>) is a static reference page — no Python changes needed. It documents every annotation source used by FETA, grouped by category. Each entry is a <code>.ds-card</code> div.</p>
+      
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Find or create the right section <span class="tag tag-html">HTML</span></div>
+            <p class="step-text">Open <code>data_sources.html</code> and look for the <code>&lt;h2 class="ds-section-title"&gt;</code> heading that matches your ontology category. Existing sections include: GO Terms, Pathway, Enzyme (EC), Protein Domains, Cell Type (scATAC), Gene Family, Agronomic Traits (GWAS), Subcellular Localization, Other Analytics, and RNA-Seq Datasets.</p>
+            <p class="step-text">If you're adding an entirely new category, add a new section heading and grid container at the appropriate location in the file:</p>
+            <div class="code-block">
+              <div class="code-label">templates/data_sources.html — new section</div>
+              <pre><span class="c">&lt;!-- ── MY NEW CATEGORY ── --&gt;</span>
+&lt;<span class="k">h2</span> class=<span class="s">"ds-section-title"</span>&gt;My New Category&lt;/<span class="k">h2</span>&gt;
+&lt;<span class="k">div</span> class=<span class="s">"ds-grid"</span>&gt;
+  <span class="c">&lt;!-- cards go here --&gt;</span>
+&lt;/<span class="k">div</span>&gt;</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Add the card</div>
+            <p class="step-text">Inside the <code>.ds-grid</code> of the correct section, add a <code>.ds-card</code> div. Use the <code>tag-b73only</code> or <code>tag-both</code> class to indicate genome availability.</p>
+            <div class="code-block">
+              <div class="code-label">templates/data_sources.html — card template</div>
+              <pre>&lt;<span class="k">div</span> class=<span class="s">"ds-card"</span>&gt;
+  &lt;<span class="k">span</span> class=<span class="s">"ds-card-name"</span>&gt;My Ontology Name&lt;/<span class="k">span</span>&gt;
+
+  <span class="c">&lt;!-- choose one: --&gt;</span>
+  &lt;<span class="k">span</span> class=<span class="s">"ds-card-tag tag-b73only"</span>&gt;B73 only&lt;/<span class="k">span</span>&gt;
+  &lt;<span class="c">!-- or --&gt;</span>
+  &lt;<span class="k">span</span> class=<span class="s">"ds-card-tag tag-both"</span>&gt;B73 + NAM&lt;/<span class="k">span</span>&gt;
+
+  &lt;<span class="k">p</span> class=<span class="s">"ds-card-desc"</span>&gt;
+    A clear description of what this annotation source is, how it was generated,
+    and what biological concept it captures for maize genes.
+  &lt;/<span class="k">p</span>&gt;
+
+  &lt;<span class="k">p</span> class=<span class="s">"ds-card-cite"</span>&gt;
+    Author et al., &lt;<span class="k">em</span>&gt;Journal Name&lt;/<span class="k">em</span>&gt; YEAR
+    · &lt;<span class="k">a</span> href=<span class="s">"https://doi.org/..."</span> target=<span class="s">"_blank"</span>&gt;DOI&lt;/<span class="k">a</span>&gt;
+  &lt;/<span class="k">p</span>&gt;
+&lt;/<span class="k">div</span>&gt;</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Fill in all fields</div>
+            <p class="step-text">Make sure every card has: a name, a scope tag, a description (at least 2–3 sentences explaining the method and what the enrichment means biologically), and a citation with a DOI link. If a citation isn't available yet, use the <code>.placeholder</code> span as a reminder:</p>
+            <div class="code-block">
+              <div class="code-label">Placeholder for missing citation</div>
+              <pre>&lt;<span class="k">p</span> class=<span class="s">"ds-card-cite"</span>&gt;
+  &lt;<span class="k">span</span> class=<span class="s">"placeholder"</span>&gt;add citation&lt;/<span class="k">span</span>&gt;
+&lt;/<span class="k">p</span>&gt;</pre>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         KEY IDS REFERENCE
+    ══════════════════════════════════════════ -->
+    <section class="wiki-section" id="key-ids">
+      <div class="section-eyebrow">Reference</div>
+      <h2 class="section-title">Key IDs &amp; Names</h2>
+      <p class="section-desc">Quick lookup for all registered ontology keys, their form select names, display labels, and file paths.</p>
+      <hr class="section-divider">
+
+      <h3 style="font-size:0.95rem;font-weight:700;color:var(--green-dark);margin-bottom:0.6rem;">B73 Ontologies — <code>B73_ONTOLOGY_FILES</code></h3>
+      <div class="map-table-wrap">
+        <table class="map-table">
+          <thead><tr><th>Key (Python &amp; HTML value)</th><th>Display Label</th><th>Category</th><th>File</th></tr></thead>
+          <tbody>
+            <tr><td>gomap</td><td>GOMAP</td><td>GO Terms</td><td>gomap_go_v5.tsv</td></tr>
+            <tr><td>entapgo</td><td>EnTAP GO</td><td>GO Terms</td><td>entap_go_v5.tsv</td></tr>
+            <tr><td>pannzergo</td><td>PANNZER GO</td><td>GO Terms</td><td>pannzer_go_v5.tsv</td></tr>
+            <tr><td>goexpanded</td><td>Expanded GO</td><td>GO Terms</td><td>expanded_go_v5.tsv</td></tr>
+            <tr><td>entapkegg</td><td>EnTAP KEGG</td><td>Pathway</td><td>entap_kegg_v5.tsv</td></tr>
+            <tr><td>metacyc</td><td>CornCyc</td><td>Pathway</td><td>corncyc_v5.tsv</td></tr>
+            <tr><td>reactome</td><td>Reactome</td><td>Pathway</td><td>reactome_v5.tsv</td></tr>
+            <tr><td>pannzerec</td><td>PANNZER EC</td><td>Enzyme (EC)</td><td>pannzer_enzyme_commission_v5.tsv</td></tr>
+            <tr><td>e2p2ec</td><td>E2P2</td><td>Enzyme (EC)</td><td>e2p2_enzyme_commission_v5.tsv</td></tr>
+            <tr><td>ecexpanded</td><td>Expanded EC</td><td>Enzyme (EC)</td><td>expanded_ec_v5.tsv</td></tr>
+            <tr><td>pfam</td><td>Pfam</td><td>Protein Domains</td><td>pfam_v5.tsv</td></tr>
+            <tr><td>interproscan</td><td>InterProScan</td><td>Protein Domains</td><td>interproscan_v5.tsv</td></tr>
+            <tr><td>scatac</td><td>scATAC Cell Type</td><td>Cell Type</td><td>scatac_v5.tsv</td></tr>
+            <tr><td>gene_family</td><td>Gene Family</td><td>Gene Family</td><td>loci_v5.tsv</td></tr>
+            <tr><td>wallace_traits</td><td>Wallace 2014 GWAS</td><td>Agronomic Traits</td><td>wallace_traits_v5.tsv</td></tr>
+            <tr><td>atlas_traits</td><td>GWAS Atlas</td><td>Agronomic Traits</td><td>atlas_traits_v5.tsv</td></tr>
+            <tr><td>deeploc</td><td>DeepLoc</td><td>Subcellular Localization</td><td>deeploc_v5.tsv</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="font-size:0.95rem;font-weight:700;color:var(--green-dark);margin:1.5rem 0 0.6rem;">Non-B73 Ontologies — <code>NON_B73_ONTOLOGY_TEMPLATES</code></h3>
+      <div class="map-table-wrap">
+        <table class="map-table">
+          <thead><tr><th>Key</th><th>Template filename</th><th>Category</th></tr></thead>
+          <tbody>
+            <tr><td>pannzergo</td><td>{genome}_pannzer_go.tsv</td><td>GO Terms</td></tr>
+            <tr><td>entapgo</td><td>{genome}_entap_go.tsv</td><td>GO Terms</td></tr>
+            <tr><td>goexpanded</td><td>{genome}_expanded_go.tsv</td><td>GO Terms</td></tr>
+            <tr><td>pannzerec</td><td>{genome}_pannzer_enzyme_commission.tsv</td><td>Enzyme (EC)</td></tr>
+            <tr><td>pfam</td><td>{genome}_pfam.tsv</td><td>Protein Domains</td></tr>
+            <tr><td>deeploc</td><td>{genome}_deeploc.tsv</td><td>Subcellular Localization</td></tr>
+            <tr><td>interproscan</td><td>{genome}_interproscan.tsv</td><td>Protein Domains</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="font-size:0.95rem;font-weight:700;color:var(--green-dark);margin:1.5rem 0 0.6rem;">Form select <code>name</code> attributes</h3>
+      <div class="map-table-wrap">
+        <table class="map-table">
+          <thead><tr><th>Category label</th><th>Checkbox value</th><th>Select name attribute</th></tr></thead>
+          <tbody>
+            <tr><td>GO Terms</td><td>go</td><td>go-ontology</td></tr>
+            <tr><td>Pathway</td><td>pathway</td><td>pathway-ontology</td></tr>
+            <tr><td>Enzyme (EC)</td><td>ec</td><td>ec-ontology</td></tr>
+            <tr><td>Protein Domains</td><td>domain</td><td>domain-ontology</td></tr>
+            <tr><td>Cell Type</td><td>scatac</td><td>scatac-ontology</td></tr>
+            <tr><td>Gene Family</td><td>genefamily</td><td>genefamily-ontology</td></tr>
+            <tr><td>Agronomic Traits</td><td>traits</td><td>traits-ontology</td></tr>
+            <tr><td>Subcellular Localization</td><td>deeploc</td><td>deeploc-ontology</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         CHANGE CHECKLIST
+    ══════════════════════════════════════════ -->
+    <section class="wiki-section" id="checklist">
+      <div class="section-eyebrow">Reference</div>
+      <h2 class="section-title">Change Checklist</h2>
+      <hr class="section-divider">
+      <p class="section-desc">Run through the relevant column before committing any change.</p>
+      
+      <div class="map-table-wrap">
+        <table class="map-table">
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>flask_render.py</th>
+              <th>index.html</th>
+              <th>nonb73.html</th>
+              <th>analytics.html</th>
+              <th>data_sources.html</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Add ontology category</td>
+              <td>Add key to form-key list in <code>upload()</code></td>
+              <td>Add .ontology-row + JS toggle</td>
+              <td>Same if non-B73</td>
+              <td>—</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>Add named ontology (B73)</td>
+              <td>Add to B73_ONTOLOGY_FILES</td>
+              <td>Add &lt;option&gt; + ONTOLOGY_LABELS entry</td>
+              <td>—</td>
+              <td>—</td>
+              <td>Add ds-card</td>
+            </tr>
+            <tr>
+              <td>Add named ontology (Non-B73)</td>
+              <td>Add to NON_B73_ONTOLOGY_TEMPLATES</td>
+              <td>—</td>
+              <td>Add &lt;option&gt; + ONTOLOGY_LABELS entry</td>
+              <td>—</td>
+              <td>Update ds-card tag to "B73 + NAM"</td>
+            </tr>
+            <tr>
+              <td>Add Other Analysis</td>
+              <td>Add route + file helper function</td>
+              <td>—</td>
+              <td>—</td>
+              <td>Card + tab + JS fetch + render fn + switchTab()</td>
+              <td>Add ds-card in Other Analytics section</td>
+            </tr>
+            <tr>
+              <td>Add data source entry only</td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+              <td>Add ds-card in correct section</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warning" style="margin-top:1rem;">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">
+          <strong>Always restart the Flask server after editing <code>flask_render.py</code></strong>
+          Changes to Python routes and data-path dictionaries are not hot-reloaded in production. HTML template changes are usually picked up automatically when <code>debug=True</code>, but verify this in your deployment environment.
+        </div>
+      </div>
+    </section>
+    <section class="wiki-section" id="updates-log">
+        <h2 class="section-title">Wiki Updates Log</h2>
+        <hr class="section-divider">
+        <code>July 1, 2026</code>
+        <p class="step-text">Added change log section, updated link-outs to MaizeGDB.</p><br>
+        <code>June 20th, 2026</code>
+        <p class="step-text">Date of intial creation. Co-created HTML script using Claude Sonnet 4.0 and human verification. Made edits to the section titles, corrected section content, and overall formatting.</p>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <span>FETA Developer Wiki · MaizeGDB · Internal use only</span>
+  <span><a href="https://maizegdb.org" target="_blank">maizegdb.org ↗</a></span>
+</footer>
+
+<script>
+  // Highlight active sidebar link on scroll
+  const sections = document.querySelectorAll('.wiki-section');
+  const links    = document.querySelectorAll('.sidebar-link');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const target = document.querySelector(`.sidebar-link[href="#${entry.target.id}"]`);
+        if (target) target.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
