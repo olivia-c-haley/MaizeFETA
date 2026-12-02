@@ -267,12 +267,12 @@
   </div>
   <div class="nav-links">
     <a href="/">Home</a>
-    <a href="/index">B73 Enrichment</a>
-    <a href="/nonb73">Non-B73 Enrichment</a>
-    <a href="/analytics">Other Analytics</a>
+    <a href="/enrichment">Enrichment Analysis</a>
     <a href="/rnaseq">RNA-Seq Analysis</a>
+    <a href="/analytics">Other Analytics</a>
     <a href="/data-sources" class="active">Data Sources</a>
     <a href="/faq">FAQ</a>
+    <a href="/api">API</a>
   </div>
 </nav>
 
@@ -368,9 +368,8 @@
 
     <div class="ds-card">
       <span class="ds-card-name">GOMAP</span>
-      <span class="ds-card-tag tag-b73only">B73 only</span>
+      <span class="ds-card-tag tag-both">B73 + NAM</span>
       <p class="ds-card-desc">Gene Ontology Meta Annotator for Plants. Integrates multiple evidence types including sequence homology, domain-based inference, and literature mining to produce high-coverage GO annotations for plant genomes.</p>
-      <p class="ds-card-meta">Source:<a href="https://datacommons.cyverse.org/browse/iplant/home/shared/commons_repo/curated/Carolyn_Lawrence_Dill_GOMAP_Maize_MaizeGDB_B73_NAM_5.0_October_2022_v2.r1" target="_blank">Cyverse repo</a></p>
       <p class="ds-card-meta">Version: <span class="placeholder">October_2022_v2.r1</span></p>
       <p class="ds-card-cite">Wimalanathan &amp; Lawrence-Dill, <em>Plant Cell Physiol.</em> 2021 · <a href="https://doi.org/10.1093/pcp/pcab008" target="_blank">DOI</a></p>
     </div>
@@ -379,6 +378,8 @@
       <span class="ds-card-name">EnTAP GO</span>
       <span class="ds-card-tag tag-both">B73 + NAM</span>
       <p class="ds-card-desc">GO terms assigned via the Eukaryotic Non-Model Transcriptome Annotation Pipeline (EnTAP), which uses sequence similarity searches against reference protein databases to transfer GO annotations. </p>
+      <p class="ds-card-meta">Software Version: EnTAP v2.2.0</p>
+      <p class="ds-card-meta">Last Updated: <span class="placeholder">December 2025</span></p>
       <p class="ds-card-cite">Hart et al., <em>Mol. Ecol. Resour.</em> 2020 · <a href="https://doi.org/10.1111/1755-0998.13106" target="_blank">DOI</a></p>
     </div>
 
@@ -386,13 +387,9 @@
       <span class="ds-card-name">PANNZER GO</span>
       <span class="ds-card-tag tag-both">B73 + NAM</span>
       <p class="ds-card-desc"> GO terms assigned via the Protein ANNotation with Z-score EnRichment (PANNZER) classifier, which uses weighted K-nearest neighbor approaches to infer functional annotations based on sequence similarity. </p>
+      <p class="ds-card-meta">Software Version: PANNZER Webserver</p>
+      <p class="ds-card-meta">Last Updated: <span class="placeholder">February 2022</span></p>
       <p class="ds-card-cite">Törönen et al., <em>Nucleic Acids Res.</em> 2018 · <a href="https://doi.org/10.1093/nar/gky350" target="_blank">DOI</a></p>
-    </div>
-
-    <div class="ds-card">
-      <span class="ds-card-name">GO Expanded</span>
-      <span class="ds-card-tag tag-both">B73 + NAM</span>
-      <p class="ds-card-desc">A non-redundant union of all available GO annotations for each genotype, with full propagation up the GO hierarchy (true path rule). Provides the broadest coverage and is the recommended default for most analyses.</p>
     </div>
 
   </div>
@@ -405,6 +402,8 @@
       <span class="ds-card-name">EnTAP KEGG</span>
       <span class="ds-card-tag tag-b73only">B73 only</span>
       <p class="ds-card-desc">Kyoto Encyclopedia of Genes and Genomes (KEGG) pathway annotations assigned via EnTAP sequence similarity search against the KEGG protein database. </p>
+      <p class="ds-card-meta">Software Version: EnTAP v2.2.0</p>
+      <p class="ds-card-meta">Last Updated: <span class="placeholder">December 2025</span></p>
       <p class="ds-card-cite"><a href="https://www.kegg.jp" target="_blank">kegg.jp</a> · Kanehisa et al., <em>Nucleic Acids Res.</em> 2023</p>
     </div>
 
@@ -412,6 +411,8 @@
       <span class="ds-card-name">CornCyc (MaizeCyc)</span>
       <span class="ds-card-tag tag-b73only">B73 only</span>
       <p class="ds-card-desc">Maize metabolic pathway database derived from the PlantCyc framework. Gene-to-pathway associations curated from literature and computational predictions for maize metabolism.</p>
+      <p class="ds-card-meta">Software Version: CornCyc v9.0</p>
+      <p class="ds-card-meta">Last Updated: <span class="placeholder">2022</span></p>
       <p class="ds-card-cite"><a href="https://www.maizegdb.org/metabolic_pathways" target="_blank">MaizeGDB CornCyc</a></p>
     </div>
 
@@ -419,7 +420,18 @@
       <span class="ds-card-name">Reactome</span>
       <span class="ds-card-tag tag-b73only">B73 only</span>
       <p class="ds-card-desc">Plant pathway annotations from the Reactome knowledgebase, transferred to maize B73 gene models via orthology-based projection.</p>
+      <p class="ds-card-meta">Source: <a href = "https://www.gramene.org/pathways">Gramene</a></p> 
+      <p class="ds-card-meta">Last Updated: <span class="placeholder">2022</span></p>
       <p class="ds-card-cite">Milacic et al., <em>Nucleic Acids Res.</em> 2024 · <a href="https://reactome.org" target="_blank">reactome.org</a></p>
+    </div>
+
+    <div class="ds-card">
+      <span class="ds-card-name">E2P2 Pathways</span>
+      <span class="ds-card-tag tag-both">B73 + NAM</span>
+      <p class="ds-card-desc">Metabolic pathway annotations assigned by the Ensemble Enzyme Prediction Pipeline (E2P2), which uses sequence homology to infer pathway membership.</p>
+      <p class="ds-card-meta">Software Version: E2P2 v5</p>
+      <p class="ds-card-meta">Last Updated: <span class="placeholder">August 2022</span></p>
+      <p class="ds-card-cite">Schläpfer et al., <em>Plant Physiol.</em> 2017 · <a href="https://doi.org/10.1104/pp.16.01942" target="_blank">DOI</a></p>
     </div>
 
   </div>
@@ -432,20 +444,19 @@
       <span class="ds-card-name">PANNZER EC</span>
       <span class="ds-card-tag tag-both">B73 + NAM</span>
       <p class="ds-card-desc">EC numbers assigned by PANNZER via homology-based annotation against reference enzyme databases. </p>
+      <p class="ds-card-meta">Software Version: PANNZER Webserver</p>
+      <p class="ds-card-meta">Last Updated: <span class="placeholder">February 2022</span></p>      
       <p class="ds-card-cite">Törönen et al., <em>Nucleic Acids Res.</em> 2018 · <a href="https://doi.org/10.1093/nar/gky350" target="_blank">DOI</a></p>
     </div>
 
     <div class="ds-card">
       <span class="ds-card-name">E2P2 EC</span>
-      <span class="ds-card-tag tag-b73only">B73 only</span>
+      <span class="ds-card-tag tag-both">B73 + NAM</span>
       <p class="ds-card-desc">EC number annotations assigned by the Ensemble Enzyme Prediction Pipeline (E2P2), which uses sequence homology to infer metabolic-related functions. </p>
+      <p class="ds-card-desc">Metabolic pathway annotations assigned by the Ensemble Enzyme Prediction Pipeline (E2P2), which uses sequence homology to infer pathway membership.</p>
+      <p class="ds-card-meta">Software Version: E2P2 v5</p>
+      <p class="ds-card-meta">Last Updated: <span class="placeholder">February 2022</span></p>  
       <p class="ds-card-cite">Schläpfer et al., <em>Plant Physiol.</em> 2017 · <a href="https://doi.org/10.1104/pp.16.01942" target="_blank">DOI</a></p>
-    </div>
-
-    <div class="ds-card">
-      <span class="ds-card-name">EC Expanded</span>
-      <span class="ds-card-tag tag-b73only">B73 only</span>
-      <p class="ds-card-desc">Non-redundant union of PANNZER EC and E2P2 EC annotations, with hierarchical propagation to parent EC classes. </p>
     </div>
 
   </div>
@@ -458,6 +469,8 @@
       <span class="ds-card-name">Pfam</span>
       <span class="ds-card-tag tag-both">B73 + NAM</span>
       <p class="ds-card-desc">Protein family (Pfam) domain annotations from the Pfam database, assigned by HMMER profile searches against the Pfam-A HMM library. </p>
+      <p class="ds-card-meta">Software Version: InterProScan v5.78-109.0</p>
+      <p class="ds-card-meta">Last Updated: <span class="placeholder">October 2026</span></p>  
       <p class="ds-card-cite">Mistry et al., <em>Nucleic Acids Res.</em> 2021 · <a href="https://pfam.xfam.org" target="_blank">pfam.xfam.org</a></p>
     </div>
 
@@ -465,6 +478,8 @@
       <span class="ds-card-name">InterProScan</span>
       <span class="ds-card-tag tag-both">B73 + NAM</span>
       <p class="ds-card-desc"> Protein domain classifications from the InterProScan software package. It identifies protein families, domains, and functional sites by combining multiple diagnostic resources (e.g., Pfam, PROSITE, SMART,PRINTS, PANTHER, Gene3D) in one workflow.</p>
+      <p class="ds-card-meta">Software Version: InterProScan v5.78-109.0</p>
+      <p class="ds-card-meta">Last Updated: <span class="placeholder">October 2026</span></p>  
       <p class="ds-card-cite">Paysan-Lafosse et al., <em>Nucleic Acids Res.</em> 2023 · <a href="https://www.ebi.ac.uk/interpro" target="_blank">ebi.ac.uk/interpro</a></p>
     </div>
 
@@ -478,7 +493,7 @@
       <span class="ds-card-name">scATAC-seq Cell Type Annotations</span>
       <span class="ds-card-tag tag-b73only">B73 only</span>
       <p class="ds-card-desc">Cell type accessibility annotations derived from single-cell ATAC-seq data in maize. Genes are linked to accessible chromatin regions in specific cell types, enabling enrichment of genes preferentially active in particular tissues or cell populations.</p>
-      <p class="ds-card-cite"><span class="placeholder">add citation</span></p>
+      <p class="ds-card-cite">Marand et al., <em>Cell</em> 2021 · <a href="https://doi.org/10.1016/j.cell.2021.04.014" target="_blank">DOI</a></p>
     </div>
 
   </div>
@@ -491,6 +506,7 @@
       <span class="ds-card-name">Gene Family Annotations</span>
       <span class="ds-card-tag tag-b73only">B73 only</span>
       <p class="ds-card-desc"> Curated gene families from MaizeGDB. </p>
+      <p class="ds-card-meta">Last Updated: <span class="placeholder">August 2025</span></p>
     </div>
 
   </div>
@@ -523,6 +539,8 @@
       <span class="ds-card-name">DeepLoc 2.1</span>
       <span class="ds-card-tag tag-both">B73 + NAM</span>
       <p class="ds-card-desc">Deep learning-based subcellular localization predictor. Protein sequences are classified by cellular compartments (e.g.,plastid, mitochondrion, nucleus), signal protein, and solubility. </p>
+      <p class="ds-card-meta">Software Version: DeepLoc v2.1</p>
+      <p class="ds-card-meta">Last Updated: <span class="placeholder">July 2025</span></p>  
       <p class="ds-card-cite">Ødum et al., <em>Nucleic Acids Res.</em> 2024 <a href="https://doi.org/10.1093/nar/gkae237" target="_blank">DOI</a></p>
     </div>
 
@@ -536,7 +554,9 @@
       <span class="ds-card-name">Phylostratr</span>
       <span class="ds-card-tag tag-both">B73 + NAM</span>
       <p class="ds-card-desc">Phylostratigraphic age assignments for maize genes. Each gene is classified into one of 14 phylostrata representing the taxonomic level at which the gene family first appeared, from cellular organisms (stratum 1) to species-specific genes (stratum 14). </p>
-      <p class="ds-card-cite">Tibbs-Cortez et al., <em> Manuscript forthcoming.</em></p>
+      <p class="ds-card-meta">Software Version: <a href ="https://github.com/LTibbs/phylostratr">Phylostratr GitHub</a></p>
+      <p class="ds-card-meta">Last Updated: <span class="placeholder">2025</span></p>  
+      <p class="ds-card-cite">Tibbs-Cortes et al.,<em> Bioinform Adv.</em> 2026 <a href="https://doi.org/10.1093/bioadv/vbag216" target="_blank">DOI</a></p>
       <p class="ds-card-desc"><a href="http://phylostrata.maizegdb.org" target="_blank"> MaizeGDB Phylostratr Tool</a></p>
     </div>
 
@@ -544,6 +564,8 @@
       <span class="ds-card-name">PSAURON</span>
       <span class="ds-card-tag tag-both">B73 + NAM</span>
       <p class="ds-card-desc">Protein Sequence Assessment Using a Reference ORF Network (PSAURON). Scores for each gene on a 0.0–1.0 scale reflects the likelihood that the sequence is a genuine protein-coding region. </p>
+      <p class="ds-card-meta">Software Version: PSAURON v1.1.3</p>
+      <p class="ds-card-meta">Last Updated: <span class="placeholder">June 2025</span></p>  
       <p class="ds-card-cite">Sommer et al.,<em>NAR Genom. Bioinform.</em> 2025 <a href="https://doi.org/10.1093/nargab/lqae189" target="_blank">DOI</a></p>
     </div>
 
@@ -557,6 +579,7 @@
       <span class="ds-card-name">Hayford et al. 2024 — MaizeGDB Curated RNA-Seq</span>
       <span class="ds-card-tag tag-b73only">B73 only</span>
       <p class="ds-card-desc">A curated compendium of maize RNA-Seq differential expression datasets aggregated from published studies and deposited in MaizeGDB. Datasets were uniformly processed and mapped to B73 v5 gene models, enabling cross-study comparison of DEGs across diverse tissues, developmental stages, and stress conditions. These datasets underpin the MaizeGDB curated study browser in the RNA-Seq Analysis tool.</p>
+      <p class="ds-card-meta">Last Updated: <span class="placeholder">March 2025</span></p>
       <p class="ds-card-cite">Hayford et al., <em>BMC Genomics</em> 2024 · <a href="https://doi.org/10.1186/s12864-024-10443-7" target="_blank">DOI</a></p>
     </div>
 

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API — FETA</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <script type ='text/javascript' src='https://maizegdb.atlassian.net/s/d41d8cd98f00b204e9800998ecf8427e-T/-3o5b4z/b/5/c95134bc67d3a521bb3f4331beb9b804/_/download/batch/com.atlassian.jira.collector.plugin.jira-issue-collector-plugin:issuecollector/com.atlassian.jira.collector.plugin.jira-issue-collector-plugin:issuecollector.js?locale=en-US&collectorId=883299e6'></script>
+  <script type='text/javascript' src='https://maizegdb.org/js/google_analytics.js'></script>
+  <style>
+    :root {
+      --ink: #1c1c14;
+      --paper: #f4f2eb;
+      --cream: #f0ead8;
+      --gold: #e8b84b;
+      --gold-dark: #c49428;
+      --sky-pale: #d8eff5;
+      --sky-dark: #4a9ab0;
+      --green: #407F3D;
+      --green-dark: #2e5c2c;
+      --green-pale: #d6ecd5;
+      --border: #d4cebc;
+      --shadow: rgba(45, 92, 44, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Instrument Sans', sans-serif;
+      background-color: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    .nav-logos {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 0.6rem; }
+    .nav-brand-logo { height: 32px; width: auto; }
+    .nav-links { display: flex; gap: 0.25rem; }
+    .nav-links a {
+      color: rgba(255,255,255,0.72);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.45rem 0.8rem;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-links a:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .nav-links a.active { background: rgba(255,255,255,0.18); color: #fff; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, var(--green-dark) 0%, #3a6e37 60%, #407F3D 100%);
+      padding: 3.5rem 2.5rem 3rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .hero h1 {
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      color: var(--cream);
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
+    }
+    .hero h1 em { color: var(--gold); font-style: italic; }
+    .hero-sub {
+      color: rgba(255,255,255,0.65);
+      font-size: 1rem;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ── MAIN CONTENT ── */
+    .api-body {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 3rem 2rem 5rem;
+    }
+    .api-body > p.lede {
+      font-size: 0.98rem;
+      line-height: 1.75;
+      color: #444;
+      margin-bottom: 1rem;
+    }
+    .api-section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem;
+      color: var(--green-dark);
+      margin: 2.5rem 0 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--green-pale);
+    }
+    .api-section-title:first-child { margin-top: 0; }
+
+    .base-url-box {
+      display: flex; align-items: center; gap: 0.6rem;
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.7rem 1rem; margin: 1rem 0;
+      font-family: 'DM Mono', monospace; font-size: 0.92rem; color: var(--green-dark);
+      box-shadow: 0 1px 4px var(--shadow);
+    }
+    .base-url-box .tag {
+      background: var(--green-pale); color: var(--green-dark);
+      font-family: 'Instrument Sans', sans-serif; font-size: 0.72rem; font-weight: 600;
+      padding: 0.15rem 0.5rem; border-radius: 5px; letter-spacing: 0.03em;
+    }
+
+    .conv-list { list-style: none; margin: 1rem 0; }
+    .conv-list li {
+      padding: 0.6rem 0 0.6rem 1.6rem; position: relative;
+      font-size: 0.9rem; line-height: 1.6; color: #333;
+      border-bottom: 1px solid var(--border);
+    }
+    .conv-list li:last-child { border-bottom: none; }
+    .conv-list li::before {
+      content: '✓'; position: absolute; left: 0; color: var(--green);
+      font-weight: 700;
+    }
+    .conv-list strong { color: var(--ink); }
+
+    /* ── ENDPOINT TABLE ── */
+    .endpoint-table, .problem-table {
+      width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem;
+      background: #fff; border-radius: 10px; overflow: hidden;
+      box-shadow: 0 1px 4px var(--shadow); font-size: 0.86rem;
+    }
+    .endpoint-table th, .problem-table th {
+      background: var(--green-pale); color: var(--green-dark);
+      text-align: left; padding: 0.6rem 0.9rem; font-size: 0.78rem;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .endpoint-table td, .problem-table td {
+      padding: 0.65rem 0.9rem; border-top: 1px solid var(--border);
+      vertical-align: top; line-height: 1.5;
+    }
+    .endpoint-table code, .problem-table code, .conv-list code, p code, li code {
+      font-family: 'DM Mono', monospace; font-size: 0.82rem;
+      background: var(--cream); padding: 0.1em 0.4em; border-radius: 4px;
+      color: var(--green-dark);
+    }
+    .method-badge {
+      display: inline-block; font-family: 'DM Mono', monospace; font-size: 0.72rem;
+      font-weight: 500; padding: 0.15rem 0.5rem; border-radius: 5px; color: #fff;
+    }
+    .method-badge.get  { background: var(--sky-dark); }
+    .method-badge.post { background: var(--gold-dark); }
+
+    /* ── CODE TABS ── */
+    .code-example { margin: 1rem 0 1.75rem; }
+    .lang-tabs { display: flex; gap: 0.3rem; margin-bottom: 0; }
+    .lang-tab-btn {
+      font-family: 'Instrument Sans', sans-serif; font-size: 0.8rem; font-weight: 600;
+      background: var(--cream); color: #777; border: 1px solid var(--border);
+      border-bottom: none; padding: 0.4rem 0.9rem; border-radius: 8px 8px 0 0;
+      cursor: pointer;
+    }
+    .lang-tab-btn.active { background: #1c1c14; color: var(--cream); }
+    pre.code-block {
+      background: #1c1c14; color: #e8e4d8; margin: 0;
+      border-radius: 0 8px 8px 8px; padding: 1rem 1.1rem; overflow-x: auto;
+      font-family: 'DM Mono', monospace; font-size: 0.8rem; line-height: 1.6;
+      display: none;
+    }
+    pre.code-block.active { display: block; }
+    pre.json-block {
+      background: #1c1c14; color: #e8e4d8; margin: 0.5rem 0 1.5rem;
+      border-radius: 8px; padding: 1rem 1.1rem; overflow-x: auto;
+      font-family: 'DM Mono', monospace; font-size: 0.8rem; line-height: 1.6;
+    }
+
+    .note-box {
+      background: var(--sky-pale); border-left: 4px solid var(--sky-dark);
+      border-radius: 0 8px 8px 0; padding: 0.8rem 1.1rem; margin: 1rem 0;
+      font-size: 0.86rem; line-height: 1.6; color: #2c4f58;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--green-dark); color: rgba(255,255,255,0.5);
+      padding: 1.25rem 2.5rem; font-size: 0.8rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    }
+    footer a { color: rgba(255,255,255,0.65); text-decoration: none; }
+    footer a:hover { color: #fff; }
+    .footer-right { display: flex; gap: 1.5rem; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logos">
+    <a class="nav-brand" href="https://www.maizegdb.org">
+      <img class="nav-brand-logo"
+          src="{{ url_for('static', filename='images/mgdb_logo_small.png') }}"
+          alt="MGDB">
+    </a>
+    <a class="nav-brand" href="/">
+      <img class="nav-brand-logo"
+          src="{{ url_for('static', filename='images/feta_words_transparent.png') }}"
+          alt="FETA">
+    </a>
+  </div>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/enrichment">Enrichment Analysis</a>
+    <a href="/rnaseq">RNA-Seq Analysis</a>
+    <a href="/analytics">Other Analytics</a>
+    <a href="/data-sources">Data Sources</a>
+    <a href="/faq">FAQ</a>
+    <a href="/api" class="active">API</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>FETA <em>API</em></h1>
+    <p class="hero-sub">Read-only, programmatic access to your own enrichment, PSAURON, and phylostratr results — as JSON, from any script or page.</p>
+  </div>
+</div>
+
+<div class="api-body">
+
+  <h2 class="api-section-title">Overview</h2>
+  <p class="lede">
+    FETA's <code>/api/v1</code> surface serves the results FETA itself computes — an enrichment job you submitted,
+    a PSAURON score comparison, a phylostratr stratum breakdown — as JSON, so you can fetch them from a script,
+    a notebook, or a widget embedded on another page, without driving the browser UI.
+  </p>
+  <p class="lede">
+    This is a different thing from the <a href="https://claude.maizegdb.org/api/docs" target="_blank">MaizeGDB API</a>,
+    which serves MaizeGDB's curated reference records (genes, loci, references, and the rest) — the data FETA's gene
+    models point back to. Use the MaizeGDB API to look up a gene; use FETA's API to retrieve an analysis you ran here.
+  </p>
+
+  <div class="base-url-box">
+    <span class="tag">BASE URL</span>
+    <span id="base-url-text">/api/v1/</span>
+  </div>
+
+  <ul class="conv-list">
+    <li><strong>Read-only.</strong> <code>GET</code>, <code>POST</code> (to submit a job only) and <code>HEAD</code>/<code>OPTIONS</code>. Nothing here changes FETA's data.</li>
+    <li><strong>No key, no account.</strong> Requests are anonymous. Every <code>/api/*</code> response carries <code>Access-Control-Allow-Origin: *</code>, so a browser on any site can call it.</li>
+    <li><strong>One envelope.</strong> Every response is <code>api_version</code> / <code>meta</code> / <code>links</code> / <code>data</code> — a client that can read one endpoint can read them all.</li>
+    <li><strong>One error shape.</strong> Every failure is an <a href="https://www.rfc-editor.org/rfc/rfc9457.html" target="_blank">RFC 9457</a> problem document, served as <code>application/problem+json</code>.</li>
+    <li><strong>Jobs expire.</strong> A completed or failed enrichment job's result is retrievable for 24 hours, then it's gone — re-submit if you need it again.</li>
+  </ul>
+
+  <h2 class="api-section-title">Quick start</h2>
+  <p class="lede">Submit an enrichment job, then fetch its result. The <code>job_id</code> you get back can be read as many
+    times as you like — unlike the browser UI's polling endpoint, reading it here never consumes it.</p>
+
+  <div class="code-example">
+    <div class="lang-tabs">
+      <button class="lang-tab-btn active" onclick="showLang(this, 'ex1')">curl</button>
+      <button class="lang-tab-btn" onclick="showLang(this, 'ex1')">Python</button>
+      <button class="lang-tab-btn" onclick="showLang(this, 'ex1')">JavaScript</button>
+    </div>
+    <pre class="code-block active" data-group="ex1" data-lang="curl"># Submit the job
+curl -s -X POST "https://your-feta-host/api/v1/enrichment" \
+  -d "genes=Zm00001eb067740
+Zm00001eb067750" \
+  -d "genome=B73" \
+  -d "go-ontology=gomap" \
+  -d "evaluation=Bonferroni" \
+  -d "pvalue=0.05"
+# => {"data": {"id": "&lt;job_id&gt;", "attributes": {"status": "processing"}}, ...}
+
+# Poll for the result -- safe to call this more than once
+curl -s "https://your-feta-host/api/v1/jobs/&lt;job_id&gt;"</pre>
+    <pre class="code-block" data-group="ex1" data-lang="Python">import requests, time
+
+base = "https://your-feta-host/api/v1"
+genes = "Zm00001eb067740\nZm00001eb067750"
+
+submit = requests.post(f"{base}/enrichment", data={
+    "genes": genes, "genome": "B73", "go-ontology": "gomap",
+    "evaluation": "Bonferroni", "pvalue": "0.05",
+})
+job_id = submit.json()["data"]["id"]
+
+# Poll until the job leaves "processing" -- a completed job stays
+# fetchable afterwards, so this loop is safe to re-run.
+while True:
+    result = requests.get(f"{base}/jobs/{job_id}").json()
+    status = result["data"]["attributes"]["status"]
+    if status != "processing":
+        break
+    time.sleep(1)
+
+if status == "completed":
+    for ontology, terms in result["data"]["sections"].items():
+        print(ontology, "-", len(terms), "significant terms")
+else:
+    print("failed:", result["data"]["attributes"]["error"])</pre>
+    <pre class="code-block" data-group="ex1" data-lang="JavaScript">const base = "https://your-feta-host/api/v1";
+
+const submit = await fetch(`${base}/enrichment`, {
+  method: "POST",
+  headers: { "Content-Type": "application/x-www-form-urlencoded" },
+  body: new URLSearchParams({
+    genes: "Zm00001eb067740\nZm00001eb067750",
+    genome: "B73", "go-ontology": "gomap",
+    evaluation: "Bonferroni", pvalue: "0.05",
+  }),
+});
+const { data: { id: jobId } } = await submit.json();
+
+async function pollJob(jobId) {
+  while (true) {
+    const r = await (await fetch(`${base}/jobs/${jobId}`)).json();
+    const status = r.data.attributes.status;
+    if (status !== "processing") return r;
+    await new Promise((res) => setTimeout(res, 1000));
+  }
+}
+
+const result = await pollJob(jobId);
+console.log(result.data.attributes.status, result.data.sections);</pre>
+  </div>
+
+  <p class="lede">Using your own background instead of a whole genome: upload a local gene-list file once, then pass the
+    <code>background_id</code> it returns into <code>/enrichment</code>, <code>/psauron</code>, or <code>/phylostratr</code>.</p>
+
+  <div class="code-example">
+    <div class="lang-tabs">
+      <button class="lang-tab-btn active" onclick="showLang(this, 'ex2')">curl</button>
+      <button class="lang-tab-btn" onclick="showLang(this, 'ex2')">Python</button>
+    </div>
+    <pre class="code-block active" data-group="ex2" data-lang="curl">curl -s -X POST "https://your-feta-host/api/v1/backgrounds" \
+  -F "file=@my_background.txt"
+# => {"data": {"id": "&lt;background_id&gt;",
+#              "attributes": {"genotype": "B73", "total_genes": 500, "loaded_genes": 487}}, ...}
+
+curl -s "https://your-feta-host/api/v1/psauron?genes=Zm00001eb067740&background_id=&lt;background_id&gt;"</pre>
+    <pre class="code-block" data-group="ex2" data-lang="Python">import requests
+
+base = "https://your-feta-host/api/v1"
+
+with open("my_background.txt", "rb") as f:
+    upload = requests.post(f"{base}/backgrounds", files={"file": f})
+background_id = upload.json()["data"]["id"]
+
+result = requests.get(f"{base}/psauron", params={
+    "genes": "Zm00001eb067740",
+    "background_id": background_id,
+}).json()
+print(result["data"]["attributes"]["pop_n"], "genes in the restricted background")</pre>
+  </div>
+
+  <h2 class="api-section-title">Endpoints</h2>
+  <table class="endpoint-table">
+    <tr><th>Method &amp; path</th><th>What it does</th></tr>
+    <tr>
+      <td><span class="method-badge post">POST</span> <code>/api/v1/enrichment</code></td>
+      <td>Submit an enrichment job. Same fields as the Enrichment page's form (<code>genes</code>, <code>genome</code> or <code>background_id</code>, the ontology fields, <code>evaluation</code>, <code>pvalue</code>). Returns a <code>job_id</code> immediately and runs in the background.</td>
+    </tr>
+    <tr>
+      <td><span class="method-badge get">GET</span> <code>/api/v1/jobs/{job_id}</code></td>
+      <td>Fetch a job's status and result. Re-readable — unlike the UI's own polling endpoint, this never consumes the result. 404 once a job's 24-hour window has passed.</td>
+    </tr>
+    <tr>
+      <td><span class="method-badge get">GET</span> <code>/api/v1/psauron</code></td>
+      <td>PSAURON score-distribution comparison. Synchronous — the result comes back in the same response. Parameters: <code>genes</code> (comma- or newline-separated), optional <code>background_id</code>.</td>
+    </tr>
+    <tr>
+      <td><span class="method-badge get">GET</span> <code>/api/v1/phylostratr</code></td>
+      <td>Phylostratr evolutionary-age stratum comparison. Synchronous. Same parameters as <code>/psauron</code>.</td>
+    </tr>
+    <tr>
+      <td><span class="method-badge post">POST</span> <code>/api/v1/backgrounds</code></td>
+      <td>Upload a local gene-list file (<code>.txt</code>/<code>.csv</code>/<code>.tsv</code> — newline, comma, or tab delimited) as a <code>multipart/form-data</code> <code>file</code> field. Returns a <code>background_id</code> to pass to the three endpoints above in place of a whole-genome comparison. The genotype is auto-detected from the gene IDs in the file.</td>
+    </tr>
+  </table>
+  <p class="lede" style="font-size:0.86rem;">
+    <code>background_id</code> on <code>/enrichment</code>, <code>/psauron</code>, and <code>/phylostratr</code> comes from
+    either <code>/api/v1/backgrounds</code> above or the Other Analytics page's own background-upload step — both write to
+    the same store, so either source works interchangeably. Omit <code>background_id</code> to compare against the whole
+    detected genome instead. Unlike job results, an uploaded background has no expiry.
+  </p>
+
+  <h2 class="api-section-title">Response envelope</h2>
+  <p class="lede">Every response shares one shape. A PSAURON result, shortened:</p>
+  <pre class="json-block">{
+  "api_version": "1.0",
+  "meta": {
+    "request_id": "a1b2c3d4e5f6a7b8",
+    "generated": "2026-11-06T18:04:12Z",
+    "query_gene_count": 2
+  },
+  "links": {
+    "self": "https://your-feta-host/api/v1/psauron",
+    "documentation": "https://your-feta-host/api"
+  },
+  "data": {
+    "type": "psauron_result",
+    "attributes": {
+      "genotype": "B73",
+      "pop_n": 44303,
+      "query_n": 2,
+      "query_missing": 0,
+      "stats": { "query_mean": 0.81, "pop_mean": 0.76, "mw_pvalue": 0.41, "...": "..." }
+    },
+    "sections": {
+      "distribution": { "x_grid": [ "..." ], "pop_kde_y": [ "..." ], "query_kde_y": [ "..." ] }
+    }
+  }
+}</pre>
+
+  <h2 class="api-section-title">Errors</h2>
+  <p class="lede">Every failure is an RFC 9457 problem document with a stable <code>type</code> suffix a program can
+    branch on and a <code>detail</code> a person can read.</p>
+  <table class="problem-table">
+    <tr><th>Status</th><th><code>type</code> ends in</th><th>Meaning</th></tr>
+    <tr><td>400</td><td><code>invalid-identifier</code></td><td>A job id over 200 characters.</td></tr>
+    <tr><td>400</td><td><code>psauron-invalid-input</code>, <code>phylostratr-invalid-input</code></td><td>No genes, an unknown/expired <code>background_id</code>, or a genotype that couldn't be auto-detected from the gene IDs.</td></tr>
+    <tr><td>404</td><td><code>job-not-found</code></td><td>No job matches that id, or its 24-hour window has passed.</td></tr>
+    <tr><td>500</td><td><code>psauron-computation-failed</code>, <code>phylostratr-computation-failed</code></td><td>The annotation file for the detected genotype is missing, or the computation itself failed.</td></tr>
+  </table>
+  <pre class="json-block">HTTP/1.1 404 Not Found
+Content-Type: application/problem+json; charset=utf-8
+
+{
+  "type": "https://your-feta-host/api/v1/problems/job-not-found",
+  "title": "Job not found",
+  "status": 404,
+  "detail": "No job matches that id, or its result has expired (24h after completion).",
+  "instance": "/api/v1/jobs/zzz-not-a-real-job",
+  "request_id": "9f3c1a7b2e8d4f60",
+  "identifier": "zzz-not-a-real-job"
+}</pre>
+
+  <h2 class="api-section-title">Embedding a result</h2>
+  <p class="lede">Because every <code>/api/*</code> response carries an open CORS header, a page on any other site can
+    render a FETA result directly — for example, a small widget that shows the top enrichment terms for a job someone
+    already ran:</p>
+  <pre class="code-block active" style="display:block;">async function renderTopTerms(jobId, targetEl) {
+  const r = await fetch(`https://your-feta-host/api/v1/jobs/${jobId}`);
+  const { data } = await r.json();
+  if (data.attributes.status !== "completed") {
+    targetEl.textContent = `Job is ${data.attributes.status}.`;
+    return;
+  }
+  const allTerms = Object.entries(data.sections)
+    .flatMap(([ontology, terms]) => terms.map((t) => ({ ontology, ...t })))
+    .sort((a, b) => a.adj_p_value - b.adj_p_value)
+    .slice(0, 5);
+
+  targetEl.innerHTML = allTerms
+    .map((t) => `&lt;div&gt;&lt;strong&gt;${t.name}&lt;/strong&gt; (${t.ontology}) — adj. p = ${t.adj_p_value.toExponential(2)}&lt;/div&gt;`)
+    .join("");
+}</pre>
+
+  <h2 class="api-section-title">Related resources</h2>
+  <ul class="conv-list">
+    <li><strong><a href="https://claude.maizegdb.org/api/docs" target="_blank">MaizeGDB API</a></strong> — look up a gene, locus, reference, or any of MaizeGDB's other curated record types directly.</li>
+    <li><strong><a href="/faq">FETA FAQ</a></strong> — background on FETA's statistical methods, inputs, and outputs.</li>
+    <li><strong><a href="#!" class="feedback-form">Contact us</a></strong> — questions or problems with the API; include the <code>request_id</code> from the response if you have one.</li>
+  </ul>
+
+</div>
+
+<footer style="margin-top:2rem;">
+  <span>FETA — Functional Enrichment Term Analysis &nbsp;·&nbsp; Hosted by <a href="https://maizegdb.org" target="_blank">MaizeGDB</a></span>
+  <div class="footer-right">
+    <a href="#!" class="feedback-form">Contact us</a>
+  </div>
+</footer>
+
+<script type="text/javascript">
+  window.ATL_JQ_PAGE_PROPS = {
+    '883299e6': {  // feedback
+      "triggerFunction": function(showCollectorDialog) {
+        //Requires that jQuery is available!
+        jQuery(".feedback-form").click(function(e) {
+          e.preventDefault();
+          showCollectorDialog();
+        });
+      },
+      fieldValues: {
+        recordWebInfo: '1', // field Name
+        recordWebInfoConsent: ['1'] // field Id
+      }
+    }
+  };
+</script>
+
+<script>
+  document.getElementById("base-url-text").textContent = window.location.origin + "/api/v1/";
+
+  function showLang(btn, group) {
+    const tabBar = btn.closest(".lang-tabs");
+    tabBar.querySelectorAll(".lang-tab-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    const idx = Array.from(tabBar.children).indexOf(btn);
+    const panes = document.querySelectorAll(`.code-block[data-group="${group}"]`);
+    panes.forEach((p, i) => p.classList.toggle("active", i === idx));
+  }
+</script>
+</body>
+</html>

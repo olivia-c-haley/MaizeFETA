@@ -9,6 +9,7 @@
   <script type='text/javascript' src='https://maizegdb.org/js/google_analytics.js'></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <script src="{{ url_for('static', filename='js/security-utils.js') }}"></script>
   <style>
     :root {
       /* ── Pulled directly from the FETA logo ── */
@@ -149,6 +150,48 @@
       text-transform: uppercase;
       color: var(--green-dark);
     }
+
+    /* ── MODE SELECTOR (background source) ── */
+    .mode-selector { display: flex; gap: 0.4rem; margin-bottom: 1rem; }
+    .mode-btn {
+      flex: 1; padding: 0.55rem 0.5rem; border: 1.5px solid var(--border); border-radius: 8px;
+      background: #fff; font-family: 'Instrument Sans', sans-serif; font-size: 0.78rem;
+      font-weight: 600; cursor: pointer; transition: all 0.15s; text-align: center; line-height: 1.3;
+      color: #666;
+    }
+    .mode-btn:hover { border-color: var(--sky-dark); color: var(--sky-dark); background: var(--sky-pale); }
+    .mode-btn.active { background: var(--sky-dark); border-color: var(--sky-dark); color: #fff; }
+    .mode-btn .mode-icon { display: block; font-size: 1.1rem; margin-bottom: 0.2rem; }
+
+    /* file drop zone (custom background upload) */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      background: #fff;
+      font-size: 0.82rem;
+      color: #888;
+      margin-bottom: 0.6rem;
+    }
+    .drop-zone:hover, .drop-zone.drag-over { border-color: var(--sky-dark); background: var(--sky-pale); color: var(--sky-dark); }
+    .drop-zone.loaded { border-color: var(--green); background: var(--green-pale); color: var(--green-dark); }
+    .drop-zone-icon { font-size: 1.5rem; margin-bottom: 0.3rem; }
+    #analytics-background-file-input { display: none; }
+
+    .info-msg { font-size: 0.78rem; color: #777; margin-top: 0.35rem; padding: 0.35rem 0.5rem; background: var(--sky-pale); border-radius: 5px; border: 1px solid var(--sky-dark); display: none; }
+    .info-msg.show { display: block; }
+    .info-msg.err { background: #fff5f5; border-color: #e74c3c; color: #b33; }
+    .info-msg.ok  { background: var(--green-pale); border-color: var(--green); color: var(--green-dark); }
+    .info-msg.warn { background: #fffaf0; border-color: #e8a33d; color: #8a5a00; }
+
+    .example-download-link {
+      display: block; text-align: center; font-size: 0.75rem;
+      color: var(--sky-dark); text-decoration: none; margin-top: 0.3rem;
+    }
+    .example-download-link:hover { text-decoration: underline; }
 
     textarea {
       width: 100%;
@@ -813,12 +856,12 @@
   </div>
   <div class="nav-links">
     <a href="/">Home</a>
-    <a href="/index">B73 Enrichment</a>
-    <a href="/nonb73">Non-B73 Enrichment</a>
-    <a href="/analytics" class="active">Other Analytics</a>
+    <a href="/enrichment">Enrichment Analysis</a>
     <a href="/rnaseq">RNA-Seq Analysis</a>
+    <a href="/analytics" class="active">Other Analytics</a>
     <a href="/data-sources">Data Sources</a>
     <a href="/faq">FAQ</a>
+    <a href="/api">API</a>
   </div>
 </nav>
 
@@ -835,10 +878,47 @@
   <aside class="sidebar">
     <form id="analytics-form">
 
-      <!-- Step 1 -->
+      <!-- Step 1: background source -->
       <div class="step-block">
         <div class="step-label">
           <div class="step-num">1</div>
+          <span class="step-title">Choose your background</span>
+        </div>
+
+        <div class="mode-selector">
+          <button type="button" class="mode-btn active" id="analytics-mode-genome" onclick="setAnalyticsBackgroundMode('genome')">
+            <span class="mode-icon" style="display:block;height:1.6rem;line-height:1.6rem;">
+              <img src="{{ url_for('static', filename='images/mgdb_kernels.png') }}" alt="" style="width:2.3rem;height:1.3rem;vertical-align:middle;" onerror="this.replaceWith(document.createTextNode('🌽'))">
+            </span>Use Whole Genome Assembly
+          </button>
+          <button type="button" class="mode-btn" id="analytics-mode-upload" onclick="setAnalyticsBackgroundMode('upload')">
+            <span class="mode-icon">📂</span>Upload a Custom Background
+          </button>
+        </div>
+
+        <!-- Whole-genome sub-panel (default): genotype auto-detected from the query genes below -->
+        <div id="analytics-background-genome-subpanel">
+          <div class="info-msg show">Genotype is detected automatically from your query gene list in Step 2, and that genotype's full annotation file is used as the background population.</div>
+        </div>
+
+        <!-- Custom-background sub-panel -->
+        <div id="analytics-background-upload-subpanel" style="display:none;">
+          <div class="drop-zone" id="analytics-background-drop-zone" onclick="document.getElementById('analytics-background-file-input').click()">
+            <div class="drop-zone-icon">📂</div>
+            <div id="analytics-background-drop-zone-text">Click or drag &amp; drop a gene list in .txt, .csv, or .tsv format (one gene model per row)</div>
+          </div>
+          <input type="file" id="analytics-background-file-input" accept=".txt,.csv,.tsv">
+          <a href="{{ url_for('static', filename='example_background.txt') }}" class="example-download-link" download>↓ Download an example background file</a>
+          <div id="analytics-background-upload-result" class="info-msg"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Step 2 -->
+      <div class="step-block">
+        <div class="step-label">
+          <div class="step-num">2</div>
           <span class="step-title">Paste your gene list</span>
         </div>
         <textarea id="genes" name="genes" placeholder="Zm00001eb428070&#10;Zm00001eb398970&#10;...one gene per line"></textarea>
@@ -857,10 +937,10 @@
 
       <hr class="divider">
 
-      <!-- Step 2 -->
+      <!-- Step 3 -->
       <div class="step-block">
         <div class="step-label">
-          <div class="step-num">2</div>
+          <div class="step-num">3</div>
           <span class="step-title">Select analysis</span>
         </div>
 
@@ -890,7 +970,7 @@
 
       <hr class="divider">
 
-      <!-- Step 3 -->
+      <!-- Step 4 -->
       <button class="run-btn" type="submit" id="run-btn" style="background:var(--sky-dark);">
         Run Analytics
       </button>
@@ -920,6 +1000,89 @@
 </div>
 
 <script>
+// ── Step 1: custom-background upload (mirrors the Enrichment page) ──
+let analyticsBackgroundMode     = "genome"; // 'genome' | 'upload' — default matches today's auto-detect behavior
+let analyticsBackgroundId       = null;     // set once a custom background is verified
+let analyticsBackgroundGenotype = null;     // genotype reported by the verified background
+let analyticsBackgroundFile     = null;     // File staged for upload, pre-verification
+
+function setAnalyticsBackgroundMode(mode) {
+  analyticsBackgroundMode = mode;
+  document.getElementById("analytics-mode-genome").classList.toggle("active", mode === "genome");
+  document.getElementById("analytics-mode-upload").classList.toggle("active", mode === "upload");
+  document.getElementById("analytics-background-genome-subpanel").style.display = mode === "genome" ? "block" : "none";
+  document.getElementById("analytics-background-upload-subpanel").style.display = mode === "upload" ? "block" : "none";
+  // Switching modes invalidates whichever custom background was previously established.
+  analyticsBackgroundId = null;
+  analyticsBackgroundGenotype = null;
+}
+
+const analyticsBackgroundDropZone     = document.getElementById("analytics-background-drop-zone");
+const analyticsBackgroundFileInput    = document.getElementById("analytics-background-file-input");
+const analyticsBackgroundUploadResult = document.getElementById("analytics-background-upload-result");
+
+// Staging a background file auto-triggers verification (no separate "Verify"
+// button), matching the Enrichment page's background-upload UX. Returns the
+// /upload_background response (or {error}) so the RNA-seq prefill path below
+// can check whether it succeeded.
+async function stageAnalyticsBackgroundFile(file) {
+  analyticsBackgroundFile = file;
+  analyticsBackgroundDropZone.classList.add("loaded");
+  document.getElementById("analytics-background-drop-zone-text").textContent = `✓ ${file.name}`;
+  analyticsBackgroundId = null;
+  analyticsBackgroundGenotype = null;
+  showAnalyticsBackgroundUploadResult("", "Verifying gene models…");
+  try {
+    return await verifyAnalyticsBackgroundFile(file);
+  } catch (e) {
+    analyticsBackgroundId = null; analyticsBackgroundGenotype = null;
+    showAnalyticsBackgroundUploadResult("err", `✗ Network error: ${e.message}`);
+    return { error: e.message };
+  }
+}
+
+analyticsBackgroundFileInput.addEventListener("change", e => {
+  if (e.target.files[0]) stageAnalyticsBackgroundFile(e.target.files[0]);
+});
+analyticsBackgroundDropZone.addEventListener("dragover", e => { e.preventDefault(); analyticsBackgroundDropZone.classList.add("drag-over"); });
+analyticsBackgroundDropZone.addEventListener("dragleave", () => analyticsBackgroundDropZone.classList.remove("drag-over"));
+analyticsBackgroundDropZone.addEventListener("drop", e => {
+  e.preventDefault();
+  analyticsBackgroundDropZone.classList.remove("drag-over");
+  if (e.dataTransfer.files[0]) stageAnalyticsBackgroundFile(e.dataTransfer.files[0]);
+});
+
+function showAnalyticsBackgroundUploadResult(cls, text) {
+  // Always set the inline display explicitly — a stale inline style from an
+  // earlier call takes precedence over the CSS class toggle otherwise.
+  analyticsBackgroundUploadResult.className = `info-msg show ${cls}`;
+  analyticsBackgroundUploadResult.style.display = "block";
+  analyticsBackgroundUploadResult.textContent = text;
+}
+
+// Shared verify-and-apply logic — used by manual drop/select and by the
+// RNA-seq → Other Analytics background-forwarding prefill, so both paths
+// get identical validation and messaging.
+async function verifyAnalyticsBackgroundFile(file) {
+  const fd = new FormData();
+  fd.append("file", file);
+  const resp = await fetch("/upload_background", { method: "POST", body: fd });
+  const data = await resp.json();
+  if (data.error) {
+    analyticsBackgroundId = null; analyticsBackgroundGenotype = null;
+    showAnalyticsBackgroundUploadResult("err", "✗ Background could not be loaded. Please verify the gene model identifiers and resubmit.");
+  } else {
+    analyticsBackgroundId = data.background_id;
+    analyticsBackgroundGenotype = data.genotype;
+    if (data.loaded_genes >= data.total_genes) {
+      showAnalyticsBackgroundUploadResult("ok", `✓ Loaded ${data.loaded_genes} gene models from ${data.genotype}.`);
+    } else {
+      showAnalyticsBackgroundUploadResult("warn", `⚠ Loaded ${data.loaded_genes}/${data.total_genes} gene models from ${data.genotype}.`);
+    }
+  }
+  return data;
+}
+
 const exampleGenes = [
   "Zm00001eb428070","Zm00001eb398970","Zm00001eb078870","Zm00001eb128310","Zm00001eb251960",
   "Zm00001eb155660","Zm00001eb073680","Zm00001eb058130","Zm00001eb018720","Zm00001eb296060",
@@ -995,26 +1158,40 @@ document.getElementById("analytics-form").addEventListener("submit", async funct
   const formData = new FormData();
   formData.append("genes", genes.join("\n"));
 
-  // ── Step 1: detect genotype ──
-  setGenotypeStatus("checking",
-    '<span class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle;"></span>',
-    "Checking for genotype…");
-
+  // ── Step 1: establish genotype + background ──
+  // Custom-background mode: a background must already be verified (staging
+  // auto-verifies on file select/drop) — its genotype is used directly and
+  // no /detect_genotype round-trip is needed. Whole-genome mode (default):
+  // unchanged auto-detect-from-genes behavior.
   let genotype = null;
-  try {
-    const detectResp = await fetch("/detect_genotype", { method: "POST", body: formData });
-    const detectData = await detectResp.json();
-    if (detectData.error) {
+  if (analyticsBackgroundMode === "upload") {
+    if (!analyticsBackgroundId) {
+      setGenotypeStatus("error", "✗", "Please upload and verify a custom background first.");
+      btn.disabled = false;
+      return;
+    }
+    genotype = analyticsBackgroundGenotype;
+    formData.append("background_id", analyticsBackgroundId);
+    setGenotypeStatus("success", "✓", `${genotype} (custom background)`);
+  } else {
+    setGenotypeStatus("checking",
+      '<span class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle;"></span>',
+      "Checking for genotype…");
+    try {
+      const detectResp = await fetch("/detect_genotype", { method: "POST", body: formData });
+      const detectData = await detectResp.json();
+      if (detectData.error) {
+        setGenotypeStatus("error", "✗", "Error — verify the input gene models.");
+        btn.disabled = false;
+        return;
+      }
+      genotype = detectData.genotype;
+      setGenotypeStatus("success", "✓", `${genotype} detected`);
+    } catch (err) {
       setGenotypeStatus("error", "✗", "Error — verify the input gene models.");
       btn.disabled = false;
       return;
     }
-    genotype = detectData.genotype;
-    setGenotypeStatus("success", "✓", `${genotype} detected`);
-  } catch (err) {
-    setGenotypeStatus("error", "✗", "Error — verify the input gene models.");
-    btn.disabled = false;
-    return;
   }
 
   // ── Step 2: run selected analyses ──
@@ -1079,7 +1256,7 @@ function renderAnalyticsResults(results, psauronChecked, phylostratrChecked) {
     const container = document.getElementById("tab-content-psauron");
     container.innerHTML = "";
     if (results.psauron.error) {
-      container.innerHTML = `<p style="color:var(--red-soft);padding:1rem;">${results.psauron.error}</p>`;
+      container.innerHTML = `<p style="color:var(--red-soft);padding:1rem;">${escapeHtml(results.psauron.error)}</p>`;
     } else {
       renderPsauron(results.psauron, container);
     }
@@ -1089,7 +1266,7 @@ function renderAnalyticsResults(results, psauronChecked, phylostratrChecked) {
     const container = document.getElementById("tab-content-phylostratr");
     container.innerHTML = "";
     if (results.phylostratr.error) {
-      container.innerHTML = `<p style="color:var(--red-soft);padding:1rem;">${results.phylostratr.error}</p>`;
+      container.innerHTML = `<p style="color:var(--red-soft);padding:1rem;">${escapeHtml(results.phylostratr.error)}</p>`;
     } else {
       renderPhylostratr(results.phylostratr, container);
     }
@@ -1490,7 +1667,7 @@ document.getElementById("load-genes-btn").addEventListener("click", async functi
     const data = await resp.json();
     if (data.error) {
       resultBox.className = "load-genes-result err";
-      resultBox.innerHTML = `<strong>Error:</strong> ${data.error}`;
+      resultBox.innerHTML = `<strong>Error:</strong> ${escapeHtml(data.error)}`;
     } else {
       const nf = data.not_found || [];
       const geno = data.genotype ? ` · Detected: <strong>${data.genotype}</strong>` : "";
@@ -1498,8 +1675,11 @@ document.getElementById("load-genes-btn").addEventListener("click", async functi
         resultBox.className = "load-genes-result ok";
         resultBox.innerHTML = `✅ All <strong>${data.found}</strong> genes found in genome${geno}`;
       } else {
+        // Security audit Finding 2: each entry in `nf` is raw text the user
+        // pasted into the genes textarea -- escape before it goes into HTML
+        // that gets assigned to innerHTML below.
         const maxShow = 20;
-        const shown   = nf.slice(0, maxShow).map(g => `<span class="lge-not-found">${g}</span>`).join(", ");
+        const shown   = nf.slice(0, maxShow).map(g => `<span class="lge-not-found">${escapeHtml(g)}</span>`).join(", ");
         const more    = nf.length > maxShow ? ` <em>…and ${nf.length - maxShow} more</em>` : "";
         resultBox.className = "load-genes-result";
         resultBox.innerHTML = `⚠ <strong>${data.found}</strong>/${data.total} genes found${geno}<br>`
@@ -1509,13 +1689,53 @@ document.getElementById("load-genes-btn").addEventListener("click", async functi
     resultBox.style.display = "block";
   } catch(e) {
     resultBox.className = "load-genes-result err";
-    resultBox.innerHTML = `<strong>Network error:</strong> ${e.message}`;
+    resultBox.innerHTML = `<strong>Network error:</strong> ${escapeHtml(e.message)}`;
     resultBox.style.display = "block";
   } finally {
     btn.disabled = false;
     btn.textContent = "Load Genes";
   }
 });
+
+// ── Prefill from RNA-Seq page ("Send to Other Analytics") ──
+(async function() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("prefill") === "1") {
+    const genes      = sessionStorage.getItem("feta_prefill_genes");
+    const genotype   = sessionStorage.getItem("feta_prefill_genotype");
+    const background = sessionStorage.getItem("feta_prefill_background");
+    sessionStorage.removeItem("feta_prefill_genes");
+    sessionStorage.removeItem("feta_prefill_genotype");
+    sessionStorage.removeItem("feta_prefill_background");
+
+    // Prefer the gene universe the RNA-Seq page actually analyzed (the
+    // metric-filtered background, or the full loaded gene set if no filter
+    // was applied) as a custom background — a more accurate statistical
+    // comparison population than the whole genome. Fall back to whole-genome
+    // mode (today's default, auto-detect-from-genes) if nothing was
+    // forwarded, or if the forwarded background fails validation.
+    let usedForwardedBackground = false;
+    if (background) {
+      setAnalyticsBackgroundMode("upload");
+      const bgFile = new File([background], "rnaseq_background.txt", { type: "text/plain" });
+      const data = await stageAnalyticsBackgroundFile(bgFile);
+      usedForwardedBackground = !data.error;
+    }
+
+    if (!usedForwardedBackground) {
+      setAnalyticsBackgroundMode("genome");
+      // No explicit genome dropdown on this page — whole-genome mode relies
+      // on auto-detect-from-genes, same as today, once genes are filled in below.
+    }
+
+    if (genes) {
+      genesArea.value = genes;
+      updateGeneCount();
+      // Trigger load genes validation automatically
+      document.getElementById("load-genes-btn").click();
+    }
+  }
+})();
 </script>
 
 <!-- feedback form -->

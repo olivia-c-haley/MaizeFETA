@@ -6,6 +6,8 @@
   <title>FETA — RNA-Seq Analysis</title>
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <script src="{{ url_for('static', filename='js/security-utils.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/figure-export.js') }}"></script>
   <script type='text/javascript' src='https://maizegdb.atlassian.net/s/d41d8cd98f00b204e9800998ecf8427e-T/-3o5b4z/b/5/c95134bc67d3a521bb3f4331beb9b804/_/download/batch/com.atlassian.jira.collector.plugin.jira-issue-collector-plugin:issuecollector/com.atlassian.jira.collector.plugin.jira-issue-collector-plugin:issuecollector.js?locale=en-US&collectorId=883299e6'></script>  
   <script type='text/javascript' src='https://maizegdb.org/js/google_analytics.js'></script>
   <style>
@@ -176,10 +178,13 @@
     .browser-results-count { font-size: 0.75rem; color: #999; }
     .study-list {
       display: grid;
+      width: 100%;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 0.85rem;
-      max-height: 520px;
-      overflow-y: auto;
+      /* No internal max-height/scroll here — the grid grows with its content
+         and .results-panel (overflow-y: auto) scrolls the whole study
+         browser as one unit. This lets the card grid actually use the
+         vertical space freed up by skipping the placeholder in browse mode. */
       padding-right: 2px;
     }
     .study-card {
@@ -188,15 +193,21 @@
       display: flex; flex-direction: column; gap: 0.45rem;
       box-shadow: 0 1px 4px var(--shadow);
       transition: box-shadow 0.15s, border-color 0.15s;
+      min-width: 0;
+      max-width: 100%;
     }
     .study-card:hover { box-shadow: 0 3px 10px var(--shadow); border-color: var(--sky-dark); }
     .study-card.selected { border-color: var(--green); background: var(--green-pale); box-shadow: 0 2px 8px var(--shadow); }
-    .study-card-title { font-size: 0.88rem; font-weight: 700; color: var(--green-dark); line-height: 1.35; }
+    .study-card-title {
+      font-size: 0.88rem; font-weight: 700; color: var(--green-dark); line-height: 1.35;
+      overflow-wrap: break-word; word-break: break-word;
+    }
     .study-card-meta { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.1rem; }
     .study-tag {
       display: inline-block;
       font-size: 0.68rem; font-weight: 600;
       padding: 0.1rem 0.45rem; border-radius: 4px; width: fit-content;
+      max-width: 100%; overflow-wrap: break-word; word-break: break-word;
     }
     .study-tag.genotype  { background: var(--green-pale); color: var(--green-dark); }
     .study-tag.tissue    { background: var(--sky-pale);   color: #1a4a5a; }
@@ -207,7 +218,7 @@
       text-align: center; color: #bbb; padding: 2.5rem 1rem; font-size: 0.88rem; font-style: italic;
     }
     .load-study-btn {
-      width: 100%; margin-top: 0.75rem; padding: 0.6rem; border: none; border-radius: 8px;
+      width: 100%; margin-top: 0.75rem; margin-bottom: 1.1rem; padding: 0.6rem; border: none; border-radius: 8px;
       background: var(--green); color: #fff;
       font-family: 'Instrument Sans', sans-serif; font-size: 0.88rem; font-weight: 600;
       cursor: pointer; transition: background 0.2s; display: none;
@@ -286,7 +297,18 @@
     .send-btn .send-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
     /* ── RESULTS PANEL ── */
-    .results-panel { padding: 1.5rem; overflow-y: auto; }
+    /* align-self: start overrides the grid's default item-stretch behavior
+       for this column only. Without it, .results-panel (a grid item with
+       overflow-y:auto) is stretched to match the sidebar's row height and,
+       per spec, an overflow:auto item's automatic minimum size collapses
+       to its content's min-content height rather than growing to fit —
+       so the whole panel (including the MaizeGDB study-card browser)
+       renders as an undersized, independently-scrolling box that looks
+       "cut off" right under the hero, even though every element inside it
+       (search bar, filters, results count, load button, card grid) is
+       present in the DOM. align-self: start lets this column size to its
+       own content instead, so the page scrolls normally as one document. */
+    .results-panel { padding: 1.5rem; overflow-y: auto; align-self: start; }
     .results-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 300px; gap: 0.75rem; color: #aaa; text-align: center; }
     .results-placeholder .big-icon { font-size: 3.5rem; opacity: 0.35; }
     .results-placeholder p { font-size: 0.95rem; max-width: 340px; line-height: 1.5; }
@@ -363,6 +385,18 @@
     .volcano-hl-status {
       font-size: 0.7rem; color: #888; font-family: 'DM Mono', monospace; white-space: nowrap;
     }
+    .volcano-label-toggle {
+      display: flex; align-items: center; gap: 0.3rem;
+      font-size: 0.72rem; color: var(--ink); font-family: 'Instrument Sans', sans-serif;
+      white-space: nowrap; cursor: pointer; user-select: none;
+    }
+    .volcano-label-toggle input { cursor: pointer; }
+    .vdot-label {
+      font-size: 12px; font-weight: 600; fill: #222;
+      font-family: 'Instrument Sans', sans-serif;
+      paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round;
+      pointer-events: none; user-select: none;
+    }
 
     /* ── STATS BAR ── */
     .stats-bar {
@@ -403,6 +437,26 @@
     #send-down-btn:hover:not(:disabled) { background: #fff5f3; border-color: #b84800; }
     #send-all-btn .send-gene-btn-count { background: var(--sky-pale); color: var(--sky-dark); }
     #send-all-btn:hover:not(:disabled) { background: var(--sky-pale); border-color: var(--sky-dark); }
+    .send-gene-btn.active { background: var(--green-pale); border-color: var(--green); box-shadow: inset 0 0 0 1.5px var(--green); }
+    #send-down-btn.active { background: #fff5f3; border-color: #b84800; box-shadow: inset 0 0 0 1.5px #b84800; }
+    #send-all-btn.active  { background: var(--sky-pale); border-color: var(--sky-dark); box-shadow: inset 0 0 0 1.5px var(--sky-dark); }
+
+    .send-proportion-status {
+      font-size: 0.76rem; line-height: 1.4; margin: 0.6rem 0; padding: 0.55rem 0.7rem;
+      border-radius: 7px; display: none;
+    }
+    .send-proportion-status.show { display: block; }
+    .send-proportion-status.neutral { background: #f5f5f0; color: #666; border: 1px solid var(--border); }
+    .send-proportion-status.warning { background: #fff6e6; color: #8a5a00; border: 1px solid #e0b74d; font-weight: 600; }
+
+    .send-to-enrichment-btn {
+      width: 100%; padding: 0.65rem; border: none; border-radius: 8px;
+      background: var(--green); color: #fff;
+      font-family: 'Instrument Sans', sans-serif; font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; transition: background 0.2s, opacity 0.15s;
+    }
+    .send-to-enrichment-btn:hover:not(:disabled) { background: var(--green-dark); }
+    .send-to-enrichment-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
     /* ── COLUMN MAPPER ── */
     #mapper-panel { display: none; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem; }
@@ -440,6 +494,47 @@
     .mapper-show-more:hover { background: var(--sky-pale); }
     .mapper-error { font-size: 0.78rem; color: #b84800; background: #fff8ee; border: 1px solid #f0c878; border-radius: 5px; padding: 0.4rem 0.6rem; margin-bottom: 0.75rem; display: none; }
     .mapper-error.show { display: block; }
+
+    /* ── Metric filter (optional pre-plot gene filter) ── */
+    .metric-filter-panel {
+      border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 0.9rem;
+      margin-bottom: 0.85rem; background: #fafcf8;
+    }
+    .metric-filter-head {
+      display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--green-dark);
+      cursor: pointer; user-select: none;
+    }
+    .metric-filter-head input[type="checkbox"] { accent-color: var(--green); width: 15px; height: 15px; cursor: pointer; }
+    .metric-filter-explain {
+      font-size: 0.74rem; color: #888; font-style: italic; line-height: 1.4;
+      margin-top: 0.35rem; max-width: 46rem;
+    }
+    .metric-filter-body {
+      margin-top: 0.65rem; transition: opacity 0.15s;
+    }
+    .metric-filter-body.disabled { opacity: 0.4; pointer-events: none; }
+    .metric-filter-row {
+      display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 0.5rem; align-items: end;
+      margin-bottom: 0.5rem;
+    }
+    .metric-filter-row label { font-size: 0.72rem; color: #666; display: block; margin-bottom: 0.2rem; }
+    .metric-filter-row select, .metric-filter-row input[type="number"] {
+      width: 100%; padding: 0.4rem 0.5rem; border: 1px solid var(--border); border-radius: 6px;
+      font-family: 'Instrument Sans', sans-serif; font-size: 0.82rem; background: #fff; color: var(--ink);
+    }
+    .metric-filter-row select:focus, .metric-filter-row input:focus { outline: none; border-color: var(--green-light); }
+    .metric-filter-row-remove {
+      padding: 0.4rem 0.55rem; border: 1px solid var(--border); border-radius: 6px;
+      background: #fff; color: #b84800; cursor: pointer; font-size: 0.8rem; line-height: 1;
+    }
+    .metric-filter-row-remove:hover { background: #fdecea; border-color: #b84800; }
+    .metric-filter-add-row {
+      padding: 0.35rem 0.65rem; border: 1px dashed var(--green-light); border-radius: 6px;
+      background: var(--green-pale); color: var(--green-dark); cursor: pointer;
+      font-size: 0.78rem; font-weight: 600; font-family: 'Instrument Sans', sans-serif;
+    }
+    .metric-filter-add-row:hover { background: #e4f0df; }
+    .metric-filter-status { font-size: 0.75rem; color: var(--green-dark); margin-top: 0.5rem; font-weight: 600; }
     .plot-btn {
       width: 100%; padding: 0.65rem; border: none; border-radius: 8px;
       background: var(--green); color: #fff;
@@ -478,12 +573,12 @@
   </div>
   <div class="nav-links">
     <a href="/">Home</a>
-    <a href="/index">B73 Enrichment</a>
-    <a href="/nonb73">Non-B73 Enrichment</a>
-    <a href="/analytics">Other Analytics</a>
+    <a href="/enrichment">Enrichment Analysis</a>
     <a href="/rnaseq" class="active">RNA-Seq Analysis</a>
+    <a href="/analytics">Other Analytics</a>
     <a href="/data-sources">Data Sources</a>
     <a href="/faq">FAQ</a>
+    <a href="/api">API</a>
   </div>
 </nav>
 
@@ -602,6 +697,11 @@
         </button>
       </div>
 
+      <div class="send-proportion-status" id="send-proportion-status"></div>
+
+      <button class="send-to-enrichment-btn" id="send-to-enrichment-btn" disabled>▶ Send to Enrichment</button>
+      <button class="send-to-enrichment-btn" id="send-to-analytics-btn" disabled style="margin-top:0.5rem;">▶ Send to Other Analytics</button>
+
       <!-- Hidden genome-mismatch notes (kept for JS compatibility) -->
       <span id="send-b73-note"   style="display:none;"></span>
       <span id="send-nonb73-note" style="display:none;"></span>
@@ -655,6 +755,20 @@
         <span class="browser-results-title">Studies</span>
         <span class="browser-results-count" id="browser-count"></span>
       </div>
+
+      <div class="metric-filter-panel">
+        <label class="metric-filter-head">
+          <input type="checkbox" id="browse-metric-filter-enable" onchange="onBrowseMetricFilterToggle()">
+          Filter genes by an additional metric before plotting
+        </label>
+        <p class="metric-filter-explain">This filtering is only intended if you would like to alter the background gene set, such as filtering out NA or NaN values from your data. This is not intended to filter the foreground (gene list for enrichment).</p>
+        <div class="metric-filter-body disabled" id="browse-metric-filter-body">
+          <div class="metric-filter-rows" id="browse-metric-filter-rows"></div>
+          <button type="button" class="metric-filter-add-row" id="browse-metric-filter-add-row" onclick="addMetricFilterRow('browse-metric-filter-rows', BROWSE_METRIC_FILTER_COLUMNS)">+ Add another filter</button>
+        </div>
+        <div class="metric-filter-status" id="browse-metric-filter-status"></div>
+      </div>
+
       <button class="load-study-btn" id="load-study-btn" onclick="loadSelectedStudy()">
         ▶ Load Selected Study
       </button>
@@ -689,6 +803,20 @@
         </table>
         <button class="mapper-show-more" id="mapper-show-more" style="display:none;" onclick="toggleExtraRows()"></button>
       </div>
+
+      <div class="metric-filter-panel">
+        <label class="metric-filter-head">
+          <input type="checkbox" id="metric-filter-enable" onchange="onMetricFilterToggle()">
+          Filter genes by an additional metric before plotting
+        </label>
+        <p class="metric-filter-explain">This filtering is only intended if you would like to alter the background gene set, such as filtering out NA or NaN values from your data. This is not intended to filter the foreground (gene list for enrichment).</p>
+        <div class="metric-filter-body disabled" id="metric-filter-body">
+          <div class="metric-filter-rows" id="metric-filter-rows"></div>
+          <button type="button" class="metric-filter-add-row" id="metric-filter-add-row" onclick="addMetricFilterRow('metric-filter-rows', _parsedHeader.map((name,i)=>({value:i,label:name})))">+ Add another filter</button>
+        </div>
+        <div class="metric-filter-status" id="metric-filter-status"></div>
+      </div>
+
       <button class="plot-btn" id="plot-btn" onclick="buildFromMapper()">▶ Generate Volcano Plot</button>
     </div>
 
@@ -756,6 +884,10 @@
             placeholder="Zm00001eb000010, Zm00001eb000020, …" />
           <button class="volcano-hl-btn" onclick="applyVolcanoHighlight()">Highlight</button>
           <button class="volcano-hl-clear" onclick="clearVolcanoHighlight()">✕ Clear</button>
+          <label class="volcano-label-toggle">
+            <input type="checkbox" id="volcano-show-labels-cb" onchange="toggleVolcanoLabels()" />
+            Show gene labels
+          </label>
           <span class="volcano-hl-status" id="volcano-hl-status"></span>
         </div>
       </div>
@@ -775,6 +907,7 @@ let _detectedGenotype = null;
 let _currentMode      = "upload";   // "upload" | "browse"
 let _allStudies       = [];         // parsed from rnaseq_studies.txt
 let _volcanoHighlightSet = new Set(); // genes to highlight on the volcano plot
+let _showLabels = false; // whether to render gene-ID text labels for highlighted dots
 let _selectedStudy    = null;       // currently highlighted study card
 let _yAxisLabel       = "−log₁₀(FDR)"; // updated by mapper or reset by parseEdgeR
 let _xAxisLabel       = "log₂ Fold Change"; // updated by browse column choice
@@ -793,10 +926,11 @@ function setMode(mode) {
 
   if (mode === "browse") {
     browser.classList.add("visible");
-    // Only show placeholder if no volcano data loaded
+    // No data loaded yet: just hide the volcano area and let the study
+    // browser (search/filters/card grid) fill the space — no placeholder
+    // text/icon here, since the card grid is already the prompt to act on.
     if (!_rawData.length) {
-      placeholder.style.display = "flex";
-      document.getElementById("placeholder-text").textContent = "Select a study from the list to generate a volcano plot.";
+      placeholder.style.display = "none";
       volcano.style.display = "none";
     }
     if (!_allStudies.length) loadStudyList();
@@ -816,12 +950,12 @@ async function loadStudyList() {
   try {
     const resp = await fetch("/rnaseq_studies");
     const data = await resp.json();
-    if (data.error) { document.getElementById("study-list").innerHTML = `<div class="study-list-empty">${data.error}</div>`; return; }
+    if (data.error) { document.getElementById("study-list").innerHTML = `<div class="study-list-empty">${escapeHtml(data.error)}</div>`; return; }
     _allStudies = data.studies;
     populateFilterDropdowns();
     renderStudyList(_allStudies);
   } catch(e) {
-    document.getElementById("study-list").innerHTML = `<div class="study-list-empty">Could not load studies: ${e.message}</div>`;
+    document.getElementById("study-list").innerHTML = `<div class="study-list-empty">Could not load studies: ${escapeHtml(e.message)}</div>`;
   }
 }
 
@@ -950,7 +1084,13 @@ function plotBrowseStudy() {
   const xColIdx   = obs  === "logFC" ? 1 : 2;   // logFC or logCPM
   const statColIdx = stat === "fdr"   ? 5 : 4;   // FDR or PValue
 
+  // Optional metric filter (e.g. "CPM > 1 AND FDR < 0.05") applied before plotting
+  const metricFilterEnabled = document.getElementById("browse-metric-filter-enable").checked;
+  const metricFilterRows    = metricFilterEnabled ? collectMetricFilterRows("browse-metric-filter-rows") : [];
+  const getBrowseColVal     = (parts, colIdx) => parts[parseInt(colIdx)];
+
   const rows = [];
+  let totalConsidered = 0, passedFilter = 0;
   for (let i = dataStart; i < lines.length; i++) {
     const parts = lines[i].split(/\t/);
     if (parts.length < 6) continue;
@@ -960,11 +1100,23 @@ function plotBrowseStudy() {
     const logFC = parseFloat(parts[1]), logCPM = parseFloat(parts[2]);
     const F = parseFloat(parts[3]), pval = parseFloat(parts[4]), fdr = parseFloat(parts[5]);
     if (!gene || isNaN(xVal) || isNaN(statVal)) continue;
+
+    totalConsidered++;
+    if (metricFilterEnabled && !rowPassesAllFilters(getBrowseColVal, parts, metricFilterRows)) continue;
+    passedFilter++;
+
     // Store the chosen x as logFC (the volcano x-axis field) and chosen stat as fdr
     rows.push({ gene, logFC: xVal, fdr: statVal, pval, logCPM, F });
   }
 
-  if (rows.length === 0) { alert("No valid rows found in study file."); return; }
+  if (metricFilterEnabled) {
+    document.getElementById("browse-metric-filter-status").textContent =
+      `${passedFilter.toLocaleString()} of ${totalConsidered.toLocaleString()} genes passed the filter.`;
+  } else {
+    document.getElementById("browse-metric-filter-status").textContent = "";
+  }
+
+  if (rows.length === 0) { alert("No valid rows found in study file" + (metricFilterEnabled ? " after applying the metric filter." : ".")); return; }
 
   _rawData = rows;
   document.getElementById("apply-thresh-btn").disabled = false;
@@ -1064,7 +1216,113 @@ function showColumnMapper(text) {
   if (searchEl) searchEl.value = "";
 
   renderMapperRows(_parsedHeader, dataRow, autoGeneIdx, guessRole, isAlreadyLog);
+  populateMetricFilterColumns(_parsedHeader);
 }
+
+// ── Generic multi-condition metric-filter rows ──
+// Shared by the "Map Your Columns" mapper step and the MaizeGDB browse step,
+// so a user can combine several AND'ed conditions (e.g. CPM > 1 AND FDR < 0.05).
+function addMetricFilterRow(containerId, options, selectedCol) {
+  const container = document.getElementById(containerId);
+  const row = document.createElement("div");
+  row.className = "metric-filter-row";
+  // Security audit Finding 2: `o.label` is a column header name taken
+  // directly from the user's uploaded differential-expression file --
+  // escape before it reaches innerHTML.
+  const colOptions = options.map(o =>
+    `<option value="${o.value}"${String(o.value) === String(selectedCol) ? " selected" : ""}>${escapeHtml(o.label)}</option>`
+  ).join("");
+  row.innerHTML = `
+    <div>
+      <label>Column</label>
+      <select class="metric-filter-col">${colOptions}</select>
+    </div>
+    <div>
+      <label>Operator</label>
+      <select class="metric-filter-op">
+        <option value=">">&gt;</option>
+        <option value=">=">&ge;</option>
+        <option value="<">&lt;</option>
+        <option value="<=">&le;</option>
+      </select>
+    </div>
+    <div>
+      <label>Threshold</label>
+      <input type="number" class="metric-filter-threshold" value="1" step="0.1">
+    </div>
+    <button type="button" class="metric-filter-row-remove" title="Remove this filter">✕</button>
+  `;
+  row.querySelector(".metric-filter-row-remove").addEventListener("click", () => row.remove());
+  container.appendChild(row);
+  return row;
+}
+
+function collectMetricFilterRows(containerId) {
+  const container = document.getElementById(containerId);
+  return Array.from(container.querySelectorAll(".metric-filter-row")).map(row => ({
+    col:       row.querySelector(".metric-filter-col").value,
+    op:        row.querySelector(".metric-filter-op").value,
+    threshold: parseFloat(row.querySelector(".metric-filter-threshold").value),
+  }));
+}
+
+// `getVal(dataRow, colKey)` resolves a filter row's raw value from a data
+// row, given the column key stored on that filter row (caller-defined, so
+// this works for both a numeric column index and a named EdgeR column).
+function rowPassesAllFilters(getVal, dataRow, filterRows) {
+  for (const f of filterRows) {
+    const raw = parseFloat(getVal(dataRow, f.col));
+    if (isNaN(raw)) return false;
+    switch (f.op) {
+      case ">":  if (!(raw >  f.threshold)) return false; break;
+      case ">=": if (!(raw >= f.threshold)) return false; break;
+      case "<":  if (!(raw <  f.threshold)) return false; break;
+      case "<=": if (!(raw <= f.threshold)) return false; break;
+    }
+  }
+  return true;
+}
+
+// Reset the optional metric-filter step whenever a new file is loaded
+function populateMetricFilterColumns(header) {
+  const container = document.getElementById("metric-filter-rows");
+  container.innerHTML = "";
+  const options = header.map((name, i) => ({ value: i, label: name }));
+  addMetricFilterRow("metric-filter-rows", options);
+  document.getElementById("metric-filter-enable").checked = false;
+  document.getElementById("metric-filter-body").classList.add("disabled");
+  document.getElementById("metric-filter-status").textContent = "";
+}
+
+function onMetricFilterToggle() {
+  const enabled = document.getElementById("metric-filter-enable").checked;
+  document.getElementById("metric-filter-body").classList.toggle("disabled", !enabled);
+  if (!enabled) document.getElementById("metric-filter-status").textContent = "";
+}
+
+// MaizeGDB Curated Datasets (browse mode) use a fixed EdgeR-style column
+// layout rather than a user-mapped header, so the filter column choices are
+// a static list instead of something populated from a parsed header.
+const BROWSE_METRIC_FILTER_COLUMNS = [
+  { value: 1, label: "logFC" },
+  { value: 2, label: "logCPM" },
+  { value: 3, label: "F" },
+  { value: 4, label: "PValue" },
+  { value: 5, label: "FDR" },
+];
+
+function onBrowseMetricFilterToggle() {
+  const enabled = document.getElementById("browse-metric-filter-enable").checked;
+  document.getElementById("browse-metric-filter-body").classList.toggle("disabled", !enabled);
+  if (!enabled) document.getElementById("browse-metric-filter-status").textContent = "";
+}
+
+// Seed the MaizeGDB browse-mode metric filter with one row up front — its
+// column choices are fixed (EdgeR layout), so unlike the mapper step it
+// doesn't need to wait for a file to be loaded first. (Must come after the
+// BROWSE_METRIC_FILTER_COLUMNS declaration above — referencing a `const`
+// before its declaration line throws a temporal-dead-zone error.)
+addMetricFilterRow("browse-metric-filter-rows", BROWSE_METRIC_FILTER_COLUMNS);
 
 function renderMapperRows(_parsedHeader, dataRow, autoGeneIdx, guessRole, isAlreadyLog) {
   const tbody = document.getElementById("mapper-tbody");
@@ -1094,9 +1352,12 @@ function renderMapperRows(_parsedHeader, dataRow, autoGeneIdx, guessRole, isAlre
     if (i >= COLS_SHOWN) tr.classList.add("extra-row");
     tr.style.display = (i >= COLS_SHOWN && !_showAllRows) ? "none" : "";
 
+    // Security audit Finding 2: `colName` and `example` are the column
+    // header and a raw data-cell value from the user's uploaded file --
+    // escape before they reach innerHTML.
     tr.innerHTML = `
-      <td><div class="mapper-col-name">${colName}</div></td>
-      <td class="mapper-example" style="font-style:normal;color:#666;font-size:0.8rem;">${example !== "" ? example : "—"}</td>
+      <td><div class="mapper-col-name">${escapeHtml(colName)}</div></td>
+      <td class="mapper-example" style="font-style:normal;color:#666;font-size:0.8rem;">${example !== "" ? escapeHtml(example) : "—"}</td>
       <td>
         <select class="mapper-role-sel role-${autoRole || "none"}" data-col="${i}" onchange="onRoleChange(this)">
           <option value=""    ${!autoRole           ? "selected":""}>— Ignore</option>
@@ -1223,7 +1484,13 @@ function buildFromMapper() {
   _xAxisLabel    = "log₂ Fold Change";
   updateThreshLabel();
 
+  // Optional metric filter (e.g. "CPM > 1 AND FDR < 0.05") applied before plotting
+  const metricFilterEnabled = document.getElementById("metric-filter-enable").checked;
+  const metricFilterRows    = metricFilterEnabled ? collectMetricFilterRows("metric-filter-rows") : [];
+  const getMapperColVal     = (parts, colIdx) => parts[parseInt(colIdx)];
+
   const finalRows = [];
+  let totalConsidered = 0, passedFilter = 0;
   for (let i = 1; i < _parsedLines.length; i++) {
     // Support both tab and comma delimiters
     const parts = _parsedLines[i].split(/\t/).length > 1
@@ -1234,6 +1501,10 @@ function buildFromMapper() {
     let rawFC   = parseFloat(parts[fcCol]  ?? "");
     let rawPval = parseFloat(parts[useCol] ?? "");
     if (isNaN(rawFC) || isNaN(rawPval)) continue;
+
+    totalConsidered++;
+    if (metricFilterEnabled && !rowPassesAllFilters(getMapperColVal, parts, metricFilterRows)) continue;
+    passedFilter++;
 
     // Apply log2 to FC if not already log-transformed
     const logFC = fcPrelogged
@@ -1246,7 +1517,14 @@ function buildFromMapper() {
     finalRows.push({ gene, logFC, fdr, pval: fdr, logCPM: 0, F: 0 });
   }
 
-  if (finalRows.length === 0) { showMapperError("No valid rows found with the selected column assignments."); return; }
+  if (metricFilterEnabled) {
+    document.getElementById("metric-filter-status").textContent =
+      `${passedFilter.toLocaleString()} of ${totalConsidered.toLocaleString()} genes passed the filter.`;
+  } else {
+    document.getElementById("metric-filter-status").textContent = "";
+  }
+
+  if (finalRows.length === 0) { showMapperError("No valid rows found with the selected column assignments and filter."); return; }
 
   _rawData = finalRows;
   document.getElementById("mapper-panel").classList.remove("visible");
@@ -1270,6 +1548,12 @@ function updateThreshLabel() {
   if (!el) return;
   const short = _yAxisLabel === "−log₁₀(FDR)" ? "-log10(FDR)" : "-log10(p-val)";
   el.textContent = `${short} cutoff`;
+}
+
+// Short prefix ("FDR" or "p-val") used for the on-plot threshold line label —
+// follows whichever metric (_yAxisLabel) is currently selected.
+function fdrLabelPrefix() {
+  return _yAxisLabel === "−log₁₀(FDR)" ? "FDR" : "p-val";
 }
 
 // ── Reset Data / Remap Columns ──
@@ -1384,17 +1668,111 @@ function updateSendButtons() {
   upBtn._genes   = upGenes;
   downBtn._genes = downGenes;
   allBtn._genes  = allGenes;
+
+  // The underlying gene sets just changed (new data loaded, or thresholds
+  // moved) — any previously staged subset selection is now stale, so clear it.
+  clearStagedEnrichmentSelection();
+}
+
+// ── Stage a subset, show the background-proportion warning, then require an
+// explicit "Send to Enrichment" click before navigating away ──
+let _stagedGenes = null;
+
+function clearStagedEnrichmentSelection() {
+  _stagedGenes = null;
+  ["send-up-btn", "send-down-btn", "send-all-btn"].forEach(id => {
+    document.getElementById(id).classList.remove("active");
+  });
+  const statusEl = document.getElementById("send-proportion-status");
+  statusEl.textContent = "";
+  statusEl.classList.remove("show", "neutral", "warning");
+  document.getElementById("send-to-enrichment-btn").disabled = true;
+  document.getElementById("send-to-analytics-btn").disabled = true;
+}
+
+function stageSubsetForEnrichment(btnId) {
+  const btn   = document.getElementById(btnId);
+  const genes = btn._genes;
+  if (!genes || !genes.length) return;
+
+  ["send-up-btn", "send-down-btn", "send-all-btn"].forEach(id => {
+    document.getElementById(id).classList.toggle("active", id === btnId);
+  });
+  _stagedGenes = genes;
+
+  const backgroundSize = (_rawData && _rawData.length) ? _rawData.length : 0;
+  const proportion     = backgroundSize > 0 ? genes.length / backgroundSize : 0;
+  const pct            = (proportion * 100).toFixed(1);
+
+  const statusEl = document.getElementById("send-proportion-status");
+  statusEl.classList.add("show");
+  if (proportion > 0.10) {
+    statusEl.classList.add("warning");
+    statusEl.classList.remove("neutral");
+    statusEl.textContent =
+      `Warning. Selecting a gene set of more than 10% of the background may lead to inaccurate results ` +
+      `(${genes.length.toLocaleString()} of ${backgroundSize.toLocaleString()} background genes, ${pct}%). ` +
+      `You may achieve better results by changing the threshold to reduce your query gene list. ` +
+      `Click "Send to Enrichment" to proceed anyway.`;
+  } else {
+    statusEl.classList.add("neutral");
+    statusEl.classList.remove("warning");
+    statusEl.textContent =
+      `${genes.length.toLocaleString()} of ${backgroundSize.toLocaleString()} background genes selected (${pct}%). ` +
+      `Click "Send to Enrichment" to proceed.`;
+  }
+
+  document.getElementById("send-to-enrichment-btn").disabled = false;
+  document.getElementById("send-to-analytics-btn").disabled = false;
 }
 
 // ── Send to Enrichment ──
+// Clicking a subset button no longer navigates immediately — it stages that
+// subset (showing the background-proportion warning when appropriate) and
+// requires an explicit "Send to Enrichment" click to actually forward and
+// navigate.
 ["send-up-btn","send-down-btn","send-all-btn"].forEach(id => {
   document.getElementById(id).addEventListener("click", function() {
-    const genes = this._genes;
-    if (!genes || !genes.length) return;
-    const targetUrl = (_detectedGenotype === null || _detectedGenotype === "B73") ? "/index" : "/nonb73";
-    sessionStorage.setItem("feta_prefill_genes", genes.map(r => r.gene).join("\n"));
-    window.location.href = targetUrl + "?prefill=1";
+    stageSubsetForEnrichment(id);
   });
+});
+
+// Shared handoff: stage the currently-selected gene subset, detected
+// genotype, and full gene universe into sessionStorage, then navigate to
+// the given destination page with a prefill flag. Used by both "Send to
+// Enrichment" and "Send to Other Analytics" — they differ only in where
+// they navigate to.
+function sendStagedGenesTo(destinationPath) {
+  const genes = _stagedGenes;
+  if (!genes || !genes.length) return;
+  sessionStorage.setItem("feta_prefill_genes", genes.map(r => r.gene).join("\n"));
+  // Pass the detected genotype along so the destination page can fall back
+  // to "Use Whole Genome Assembly" + the matching genome if the background
+  // below can't be used for any reason.
+  if (_detectedGenotype) {
+    sessionStorage.setItem("feta_prefill_genotype", _detectedGenotype);
+  } else {
+    sessionStorage.removeItem("feta_prefill_genotype");
+  }
+  // Forward the full gene universe behind this volcano plot (i.e. every
+  // gene that passed the optional metric filter, or all uploaded/loaded
+  // genes if no filter was applied) as the background — this is a more
+  // accurate background than the whole genome when genes were filtered by
+  // an expression metric (e.g. CPM > 1).
+  if (_rawData && _rawData.length) {
+    sessionStorage.setItem("feta_prefill_background", _rawData.map(r => r.gene).join("\n"));
+  } else {
+    sessionStorage.removeItem("feta_prefill_background");
+  }
+  window.location.href = `${destinationPath}?prefill=1`;
+}
+
+document.getElementById("send-to-enrichment-btn").addEventListener("click", function() {
+  sendStagedGenesTo("/enrichment");
+});
+
+document.getElementById("send-to-analytics-btn").addEventListener("click", function() {
+  sendStagedGenesTo("/analytics");
 });
 
 // ── Draw Volcano ──
@@ -1449,19 +1827,18 @@ function drawVolcano() {
     .attr("class","vdot")
     .attr("cx", r => xScale(r.logFC))
     .attr("cy", r => yScale(-Math.log10(Math.max(r.fdr,1e-300))))
-    .attr("r", r => (_volcanoHighlightSet.size > 0 && _volcanoHighlightSet.has(r.gene.toLowerCase())) ? 6 : 3)
-    .attr("opacity", r => (_volcanoHighlightSet.size > 0 && !_volcanoHighlightSet.has(r.gene.toLowerCase())) ? 0.3 : 0.85)
-    .attr("fill", r => dotColor(r))
-    .attr("stroke", r => (_volcanoHighlightSet.size > 0 && _volcanoHighlightSet.has(r.gene.toLowerCase())) ? "#c49428" : "none")
-    .attr("stroke-width", r => (_volcanoHighlightSet.size > 0 && _volcanoHighlightSet.has(r.gene.toLowerCase())) ? 2 : 0)
+    .call(applyDotHighlightStyle)
     .style("cursor","pointer")
     .on("mousemove", function(event, r) {
       tooltip.style.display = "block";
       tooltip.style.left = (event.clientX + 14) + "px";
       tooltip.style.top  = (event.clientY - 10) + "px";
-      tooltip.innerHTML = `<strong>${r.gene}</strong><br>logFC: ${r.logFC.toFixed(3)}<br>logCPM: ${r.logCPM.toFixed(3)}<br>FDR: ${r.fdr.toExponential(3)}<br>−log₁₀(FDR): ${(-Math.log10(Math.max(r.fdr,1e-300))).toFixed(2)}`;
+      // Security audit Finding 2: `r.gene` comes from the user's uploaded
+      // differential-expression file -- escape before it reaches innerHTML.
+      tooltip.innerHTML = `<strong>${escapeHtml(r.gene)}</strong><br>logFC: ${r.logFC.toFixed(3)}<br>logCPM: ${r.logCPM.toFixed(3)}<br>FDR: ${r.fdr.toExponential(3)}<br>−log₁₀(FDR): ${(-Math.log10(Math.max(r.fdr,1e-300))).toFixed(2)}`;
     })
-    .on("mouseleave", () => { tooltip.style.display = "none"; });
+    .on("mouseleave", () => { tooltip.style.display = "none"; })
+    .on("click", function(event, r) { toggleGeneHighlight(r.gene); });
 
   // ── Draggable threshold lines ──
   drawThresholdLines(g, xScale, yScale, plotW, plotH, svgEl);
@@ -1482,6 +1859,7 @@ function drawVolcano() {
 
   document.getElementById("volcano-title").textContent =
     `Volcano Plot — ${_filename || "EdgeR results"} (n = ${_rawData.length.toLocaleString()})`;
+  renderVolcanoLabels();
   updateSendButtons();
 }
 
@@ -1492,12 +1870,8 @@ function drawThresholdLines(g, xScale, yScale, plotW, plotH, svgEl) {
   function redrawAfterDrag() {
     updateStatsBar();
     // Recolor dots, preserving highlight state
-    svgEl._g.selectAll(".vdot")
-      .attr("fill", r => dotColor(r))
-      .attr("r", r => (_volcanoHighlightSet.size > 0 && _volcanoHighlightSet.has(r.gene.toLowerCase())) ? 6 : 3)
-      .attr("opacity", r => (_volcanoHighlightSet.size > 0 && !_volcanoHighlightSet.has(r.gene.toLowerCase())) ? 0.3 : 0.85)
-      .attr("stroke", r => (_volcanoHighlightSet.size > 0 && _volcanoHighlightSet.has(r.gene.toLowerCase())) ? "#c49428" : "none")
-      .attr("stroke-width", r => (_volcanoHighlightSet.size > 0 && _volcanoHighlightSet.has(r.gene.toLowerCase())) ? 2 : 0);
+    svgEl._g.selectAll(".vdot").call(applyDotHighlightStyle);
+    renderVolcanoLabels();
     updateSendButtons();
   }
 
@@ -1531,7 +1905,7 @@ function drawThresholdLines(g, xScale, yScale, plotW, plotH, svgEl) {
       const y = yScale(_threshFDR);
       g.select("#thresh-fdr-line").attr("y1", y).attr("y2", y);
       g.select("#thresh-fdr-hit").attr("y", y - HIT);
-      g.select("#thresh-fdr-label").attr("y", y + 4).text(`FDR = ${_threshFDR.toFixed(2)}`);
+      g.select("#thresh-fdr-label").attr("y", y + 4).text(`${fdrLabelPrefix()} = ${_threshFDR.toFixed(2)}`);
       redrawAfterDrag();
     });
 
@@ -1564,20 +1938,94 @@ function drawThresholdLines(g, xScale, yScale, plotW, plotH, svgEl) {
 
   // FDR line
   addLine("thresh-fdr-line", 0, fdrY, plotW, fdrY);
-  addLabel("thresh-fdr-label", plotW + 4, fdrY + 4, `FDR = ${_threshFDR.toFixed(2)}`);
+  addLabel("thresh-fdr-label", plotW + 4, fdrY + 4, `${fdrLabelPrefix()} = ${_threshFDR.toFixed(2)}`);
   addHitRect("thresh-fdr-hit", 0, fdrY - HIT, plotW, HIT*2, "ns-resize").call(fdrDrag);
 }
 
+// Base category color — unaffected by highlight state, so non-highlighted
+// dots never change appearance when another gene is highlighted.
 function dotColor(r) {
-  if (_volcanoHighlightSet.size > 0 && _volcanoHighlightSet.has(r.gene.toLowerCase())) {
-    return "#e8b84b"; // gold highlight
-  }
   const sig = -Math.log10(Math.max(r.fdr,1e-300)) >= _threshFDR;
   const up   = r.logFC >=  _threshFC;
   const down = r.logFC <= -_threshFC;
   if (sig && up)   return "rgba(46,92,44,0.85)";
   if (sig && down) return "rgba(184,72,0,0.85)";
   return "rgba(180,175,160,0.55)";
+}
+
+function isHighlighted(r) {
+  return _volcanoHighlightSet.size > 0 && _volcanoHighlightSet.has(r.gene.toLowerCase());
+}
+
+// Applies the current highlight state to a d3 selection of .vdot circles.
+// Only a highlighted gene's fill/stroke change (to yellow/black); every
+// other dot keeps its original color, opacity, and radius exactly as
+// before highlighting — radius never changes for any dot.
+function applyDotHighlightStyle(sel) {
+  sel
+    .attr("fill",         r => isHighlighted(r) ? "yellow" : dotColor(r))
+    .attr("r",            3)
+    .attr("opacity",      0.85)
+    .attr("stroke",       r => isHighlighted(r) ? "black" : "none")
+    .attr("stroke-width", r => isHighlighted(r) ? 1.5 : 0);
+}
+
+// ── Gene-ID labels for highlighted dots ──
+// Toggled independently of the highlight set itself: checking/unchecking
+// "Show gene labels" only adds/removes text, it never changes which genes
+// are highlighted.
+function toggleVolcanoLabels() {
+  _showLabels = document.getElementById("volcano-show-labels-cb").checked;
+  renderVolcanoLabels();
+}
+
+function renderVolcanoLabels() {
+  const svgEl = document.getElementById("volcano-svg");
+  if (!svgEl._g) return;
+  const g = svgEl._g, xScale = svgEl._xScale, yScale = svgEl._yScale;
+  const labelData = (_showLabels && _volcanoHighlightSet.size)
+    ? _rawData.filter(r => _volcanoHighlightSet.has(r.gene.toLowerCase()))
+    : [];
+  g.selectAll(".vdot-label").data(labelData, r => r.gene).join("text")
+    .attr("class", "vdot-label")
+    .attr("x", r => xScale(r.logFC) + 7)
+    .attr("y", r => yScale(-Math.log10(Math.max(r.fdr, 1e-300))) - 7)
+    .text(r => r.gene);
+}
+
+// Reflects the current _volcanoHighlightSet back into the text input and
+// status line — the text field and click-to-select dots are two views of
+// the same underlying highlight state, kept in sync both ways.
+function syncHighlightInputFromSet() {
+  const input  = document.getElementById("volcano-hl-input");
+  const status = document.getElementById("volcano-hl-status");
+  const lowerToGene = new Map(_rawData.map(r => [r.gene.toLowerCase(), r.gene]));
+  const genes = Array.from(_volcanoHighlightSet).map(k => lowerToGene.get(k) || k);
+  input.value = genes.join(", ");
+  if (!genes.length) {
+    input.style.borderColor = "";
+    status.textContent = "";
+  } else {
+    input.style.borderColor = "#2e5c2c";
+    status.textContent = `${genes.length} gene${genes.length !== 1 ? "s" : ""} highlighted`;
+  }
+}
+
+// Click-to-highlight: clicking a dot toggles its gene in/out of the
+// highlight set, applies the same color fix and label rendering as the
+// text-input path, and keeps #volcano-hl-input showing the full list.
+function toggleGeneHighlight(gene) {
+  const key = gene.toLowerCase();
+  if (_volcanoHighlightSet.has(key)) {
+    _volcanoHighlightSet.delete(key);
+  } else {
+    _volcanoHighlightSet.add(key);
+  }
+  syncHighlightInputFromSet();
+  const svgEl = document.getElementById("volcano-svg");
+  if (!svgEl._g) return;
+  svgEl._g.selectAll(".vdot").call(applyDotHighlightStyle);
+  renderVolcanoLabels();
 }
 
 // ── Volcano gene highlight ──
@@ -1590,12 +2038,8 @@ function applyVolcanoHighlight() {
   const svgEl = document.getElementById("volcano-svg");
   if (!svgEl._g) return;
 
-  svgEl._g.selectAll(".vdot")
-    .attr("fill",         r => dotColor(r))
-    .attr("r",            r => (_volcanoHighlightSet.size > 0 && _volcanoHighlightSet.has(r.gene.toLowerCase())) ? 6 : 3)
-    .attr("opacity",      r => (_volcanoHighlightSet.size > 0 && !_volcanoHighlightSet.has(r.gene.toLowerCase())) ? 0.3 : 0.85)
-    .attr("stroke",       r => (_volcanoHighlightSet.size > 0 && _volcanoHighlightSet.has(r.gene.toLowerCase())) ? "#c49428" : "none")
-    .attr("stroke-width", r => (_volcanoHighlightSet.size > 0 && _volcanoHighlightSet.has(r.gene.toLowerCase())) ? 2 : 0);
+  svgEl._g.selectAll(".vdot").call(applyDotHighlightStyle);
+  renderVolcanoLabels();
 
   if (!_volcanoHighlightSet.size) {
     input.style.borderColor = "";
@@ -1624,12 +2068,8 @@ function clearVolcanoHighlight() {
   if (status) { status.textContent = ""; }
   const svgEl = document.getElementById("volcano-svg");
   if (!svgEl._g) return;
-  svgEl._g.selectAll(".vdot")
-    .attr("fill", r => dotColor(r))
-    .attr("r", 3)
-    .attr("opacity", 0.85)
-    .attr("stroke", "none")
-    .attr("stroke-width", 0);
+  svgEl._g.selectAll(".vdot").call(applyDotHighlightStyle);
+  renderVolcanoLabels();
 }
 
 // ── Stats Bar ──
@@ -1648,32 +2088,17 @@ function updateStatsBar() {
 }
 
 // ── Downloads ──
+// The volcano <svg> inherits its font from the page stylesheet and has no
+// background of its own, neither of which survives into a downloaded file —
+// prepareSVGForExport() (static/js/figure-export.js) supplies both.
 document.getElementById("dl-volcano-svg").addEventListener("click", () => {
   const svgEl = document.getElementById("volcano-svg");
-  const svgData = new XMLSerializer().serializeToString(svgEl);
-  const a = document.createElement("a");
-  a.href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgData);
-  a.download = `${_filename || "volcano"}_plot.svg`;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  exportSVGFile(svgEl, `${_filename || "volcano"}_plot.svg`);
 });
 
 document.getElementById("dl-volcano-png").addEventListener("click", () => {
   const svgEl = document.getElementById("volcano-svg");
-  const W = +svgEl.getAttribute("width"), H = +svgEl.getAttribute("height");
-  const canvas = document.createElement("canvas");
-  canvas.width = W*2; canvas.height = H*2;
-  const ctx = canvas.getContext("2d"); ctx.scale(2,2);
-  ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,W,H);
-  const img = new Image();
-  img.onload = () => {
-    ctx.drawImage(img,0,0);
-    const a = document.createElement("a");
-    a.href = canvas.toDataURL("image/png");
-    a.download = `${_filename||"volcano"}_plot.png`;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  };
-  const svgData = new XMLSerializer().serializeToString(svgEl);
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgData);
+  exportSVGAsPNG(svgEl, `${_filename || "volcano"}_plot.png`, 2);
 });
 
 document.getElementById("dl-degs-tsv").addEventListener("click", () => {

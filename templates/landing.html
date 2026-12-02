@@ -164,12 +164,12 @@
   </a>
   <div class="nav-links">
     <a href="/" class="active">Home</a>
-    <a href="/index">B73 Enrichment</a>
-    <a href="/nonb73">Non-B73 Enrichment</a>
-    <a href="/analytics">Other Analytics</a>
+    <a href="/enrichment">Enrichment Analysis</a>
     <a href="/rnaseq">RNA-Seq Analysis</a>
+    <a href="/analytics">Other Analytics</a>
     <a href="/data-sources">Data Sources</a>
     <a href="/faq">FAQ</a>
+    <a href="/api">API</a>
   </div>
 </nav>
 
@@ -230,19 +230,12 @@
     <h3>Choose a Tool to Get Started</h3>
     <div class="section-eyebrow" style="margin-bottom:0.75rem;">Available Tools</div>
     <div class="tool-card-grid">
-      <a href="/index" class="tool-card" style="--tool-color:var(--green-light);">
-        <span class="tool-card-name">B73 Enrichment Analysis</span>
-        <span class="tool-card-desc">Perform enrichments on B73 gene lists and visualize 
-          results as bar charts, dot plots, and concept networks. Supports various 
-          functional, spatial, and trait ontologies.</span>
-        <img src="{{ url_for('static', filename='images/b73_icon2.svg') }}" class="hero-logo">
-      </a>
-      <a href="/nonb73" class="tool-card" style="--tool-color:var(--sky-dark);">
-        <span class="tool-card-name">Non-B73 Enrichment</span>
-        <span class="tool-card-desc">Enrichment analyses on gene lists from non-reference genomes. 
-          GO term, pathway, and metabolic ontologies are currently supported. </span>
-          <br>
-          <img src="{{ url_for('static', filename='images/nonb73_icon2.svg') }}" class="hero-logo">
+      <a href="/enrichment" class="tool-card" style="--tool-color:var(--green-light);">
+        <span class="tool-card-name">Enrichment Analysis</span>
+        <span class="tool-card-desc">Perform enrichments on gene lists from B73 or any of the 25 NAM 
+          founder lines — or upload your own custom background — and visualize results as bar charts, 
+          dot plots, and concept networks. Supports various functional, spatial, and trait ontologies.</span>
+        <img src="{{ url_for('static', filename='images/maize_diversity_icon.svg') }}" class="hero-logo">
       </a>
       <a href="/rnaseq" class="tool-card" style="--tool-color:var(--peach);">
         <span class="tool-card-name">RNA-Seq Analysis</span>

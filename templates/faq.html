@@ -211,12 +211,12 @@
   </div>
   <div class="nav-links">
     <a href="/">Home</a>
-    <a href="/index">B73 Enrichment</a>
-    <a href="/nonb73">Non-B73 Enrichment</a>
-    <a href="/analytics">Other Analytics</a>
+    <a href="/enrichment">Enrichment Analysis</a>
     <a href="/rnaseq">RNA-Seq Analysis</a>
+    <a href="/analytics">Other Analytics</a>
     <a href="/data-sources">Data Sources</a>
     <a href="/faq" class="active">FAQ</a>
+    <a href="/api">API</a>
   </div>
 </nav>
 
@@ -249,8 +249,8 @@
       Which maize genotypes are supported?
     </button>
     <div class="faq-a">
-      <p>The B73 Enrichment page supports the <strong>B73 v5 reference genome</strong>. The Non-B73 Enrichment page supports 25 NAM founder lines including B97, CML52, CML69, CML103, CML228, CML247, CML277, CML322, CML333, HP301, Il14H, Ki3, Ki11, Ky21, M37W, M162W, Mo18W, Ms71, NC350, NC358, Oh7B, Oh43, P39, Tx303, and Tzi8.</p>
-      <p>FETA automatically detects which background to use based on the gene model ID prefix in your input list (e.g., <code>Zm00001eb</code> for B73, <code>Zm00018ab</code> for B97).</p>
+      <p>The Enrichment Analysis page supports the <strong>B73 v5 reference genome</strong> as well as 25 NAM founder lines including B97, CML52, CML69, CML103, CML228, CML247, CML277, CML322, CML333, HP301, Il14H, Ki3, Ki11, Ky21, M37W, M162W, Mo18W, Ms71, NC350, NC358, Oh7B, Oh43, P39, Tx303, and Tzi8.</p>
+      <p>Select the genome you'd like to use as Step 1, or upload a custom background gene list — FETA will detect its genotype automatically from the gene model ID prefix (e.g., <code>Zm00001eb</code> for B73, <code>Zm00018ab</code> for B97) and cross-check it against your pasted gene list.</p>
     </div>
   </div>
 
@@ -382,14 +382,13 @@
       Which GO annotation sources are available, and how do they differ?
     </button>
     <div class="faq-a">
-      <p>FETA provides multiple GO annotation pipelines for B73, which differ in the method used to assign GO terms:</p>
+      <p>FETA provides multiple GO annotation pipelines for B73 and the NAM founders, which differ in the method used to assign GO terms:</p>
       <ul>
         <li><strong>GOMAP:</strong> Gene Ontology Meta Annotator for Plants — a pipeline specifically designed for plant genomes that integrates multiple evidence sources.</li>
         <li><strong>PANNZER:</strong> Probabilistic ANNotation with Z-score EnRichment — a homology-based annotator that predicts GO terms from sequence similarity.</li>
         <li><strong>EnTAP:</strong> Eukaryotic Non-Model Transcriptome Annotation Pipeline — combines homology search with functional database queries.</li>
-        <li><strong>GO Expanded:</strong> A combined, non-redundant set integrating all of the above with propagation up the GO hierarchy.</li>
       </ul>
-      <p>For most analyses, <strong>GO Expanded</strong> provides the broadest coverage. Individual pipelines are provided for transparency and comparison.</p>
+      <p>Each pipeline is run and reported separately, so you can choose the one most appropriate for your analysis or compare results across them.</p>
     </div>
   </div>
 
@@ -435,7 +434,7 @@
     </button>
     <div class="faq-a">
       <p>The RNA-Seq Analysis page lets you visualise differential expression results as an interactive <strong>volcano plot</strong> and extract gene lists directly from it for downstream enrichment analysis in FETA. You can either upload your own differential expression output file or load a curated dataset from MaizeGDB.</p>
-      <p>Once a dataset is loaded, you can adjust logFC and significance thresholds by typing values or dragging the threshold lines on the plot, select up-regulated, down-regulated, or all DEGs with one click, and send the resulting gene list straight to the B73 or Non-B73 Enrichment pages without any copy-pasting.</p>
+      <p>Once a dataset is loaded, you can adjust logFC and significance thresholds by typing values or dragging the threshold lines on the plot, select up-regulated, down-regulated, or all DEGs with one click, and send the resulting gene list straight to the Enrichment Analysis page — pre-filled with the detected genotype's whole-genome background — without any copy-pasting.</p>
     </div>
   </div>
 
@@ -568,7 +567,7 @@
         <li><strong>Background too narrow:</strong> If your custom background is small, many terms may not have enough genes to test. Consider using the full genome background.</li>
         <li><strong>P-value threshold too strict:</strong> Try raising the threshold from 0.05 to 0.1, or switching from Bonferroni to BH correction.</li>
         <li><strong>Wrong genotype:</strong> Make sure the gene model IDs match the selected page. Use the <strong>Load Genes</strong> button to verify detection.</li>
-        <li><strong>Sparse annotation:</strong> Some NAM lines have less complete functional annotation than B73. If possible, try the B73 Enrichment page with orthologous B73 gene IDs.</li>
+        <li><strong>Sparse annotation:</strong> Some NAM lines have less complete functional annotation than B73. If possible, try the Enrichment Analysis page with the B73 genome selected and orthologous B73 gene IDs.</li>
       </ul>
     </div>
   </div>
@@ -582,7 +581,8 @@
       Is my data stored or shared?
     </button>
     <div class="faq-a">
-      <p>FETA does not persistently store gene lists or results. All computation is performed server-side at the time of submission and results are returned directly to your browser session. No gene list data is retained after the session ends or shared with third parties.</p>
+      <p>FETA does not persistently store the gene lists you submit. All computation is performed server-side at the time of submission and results are returned directly to your browser session.</p>
+      <p>The one exception: a job submitted through the <a href="/api">API</a> is cached server-side under a randomly generated job id so it can be fetched again after submission, for up to 24 hours. That cache holds the computed result (enriched terms, score distributions, and the like) — not your raw gene list — and is reachable only by someone who has the job id. Nothing is shared with third parties.</p>
     </div>
   </div>
 
@@ -592,7 +592,8 @@
       Can I run FETA locally or access it programmatically?
     </button>
     <div class="faq-a">
-      <p>FETA is built on a Python/Flask backend and can be run locally if you have access to the annotation data files. The source code and data file format specifications are available on request. There is currently no public REST API, but batch analysis via the command-line Flask routes is possible for users hosting their own instance.</p>
+      <p>Yes — FETA has a read-only <a href="/api">JSON API</a> at <code>/api/v1</code> for submitting an enrichment job and fetching its result, and for running PSAURON or phylostratr comparisons directly, all without going through the browser UI. See the <a href="/api">API page</a> for endpoints, response shapes, and curl/Python/JavaScript examples.</p>
+      <p>FETA is also built on a Python/Flask backend and can be run locally if you have access to the annotation data files. The source code and data file format specifications are available on request.</p>
     </div>
   </div>
 
