@@ -32,7 +32,6 @@
       min-height: 100vh;
     }
 
-    /* ── NAV ── */
     nav {
       background: var(--green);
       display: flex;
@@ -64,7 +63,6 @@
     .nav-links a:hover { background: rgba(255,255,255,0.12); color: #fff; }
     .nav-links a.active { background: rgba(255,255,255,0.18); color: #fff; }
 
-    /* ── HERO ── */
     .hero {
       background: linear-gradient(135deg, var(--green-dark) 0%, #3a6e37 60%, #407F3D 100%);
       padding: 3.5rem 2.5rem 3rem;
@@ -94,14 +92,12 @@
       margin: 0 auto;
       line-height: 1.6;
     }
-    /* ── MAIN CONTENT ── */
     .faq-body {
       max-width: 860px;
       margin: 0 auto;
       padding: 3rem 2rem 5rem;
     }
 
-    /* ── SECTION HEADERS ── */
     .faq-section-title {
       font-family: 'DM Serif Display', serif;
       font-size: 1.3rem;
@@ -115,7 +111,6 @@
     }
     .faq-section-title:first-child { margin-top: 0; }
 
-    /* ── ACCORDION ITEMS ── */
     .faq-item {
       background: #fff;
       border: 1px solid var(--border);
@@ -182,7 +177,6 @@
     .faq-a a { color: var(--sky-dark); text-decoration: none; }
     .faq-a a:hover { text-decoration: underline; }
 
-    /* ── FOOTER ── */
     footer {
       background: var(--green-dark); color: rgba(255,255,255,0.5);
       padding: 1.25rem 2.5rem; font-size: 0.8rem;
@@ -229,7 +223,6 @@
 
 <div class="faq-body">
 
-  <!-- ─────────────────────────────── GENERAL ─────────────────────────────── -->
   <h2 class="faq-section-title">General</h2>
 
   <div class="faq-item open">
@@ -264,7 +257,6 @@
     </div>
   </div>
 
-  <!-- ─────────────────────────── INPUT & SETUP ───────────────────────────── -->
   <h2 class="faq-section-title">Input &amp; Setup</h2>
 
   <div class="faq-item">
@@ -318,7 +310,6 @@
     </div>
   </div>
 
-  <!-- ──────────────────────────── STATISTICS ─────────────────────────────── -->
   <h2 class="faq-section-title">Statistics</h2>
 
   <div class="faq-item">
@@ -373,7 +364,6 @@
     </div>
   </div>
 
-  <!-- ──────────────────────────── ANNOTATIONS ────────────────────────────── -->
   <h2 class="faq-section-title">Annotation Sources</h2>
 
   <div class="faq-item">
@@ -424,7 +414,6 @@
     </div>
   </div>
 
-  <!-- ──────────────────────────── RNA-SEQ ────────────────────────────────── -->
   <h2 class="faq-section-title">RNA-Seq Analysis</h2>
 
   <div class="faq-item">
@@ -509,7 +498,6 @@
   </div>
 
 
-  <!-- ──────────────────────────── RESULTS ────────────────────────────────── -->
   <h2 class="faq-section-title">Interpreting Results</h2>
 
   <div class="faq-item">
@@ -572,7 +560,6 @@
     </div>
   </div>
 
-  <!-- ──────────────────────────── TECHNICAL ──────────────────────────────── -->
   <h2 class="faq-section-title">Technical</h2>
 
   <div class="faq-item">
@@ -617,22 +604,20 @@
     </div>
   </div>
 
-</div><!-- end .faq-body -->
+</div>
 
-<!-- feedback form -->
 <script type="text/javascript">
   window.ATL_JQ_PAGE_PROPS = {
-    '883299e6': {  // feedback
+    '883299e6': {
       "triggerFunction": function(showCollectorDialog) {
-        //Requires that jQuery is available! 
         jQuery(".feedback-form").click(function(e) {
           e.preventDefault();
           showCollectorDialog();
         });
       },
       fieldValues: {
-        recordWebInfo: '1', // field Name
-        recordWebInfoConsent: ['1'] // field Id
+        recordWebInfo: '1',
+        recordWebInfoConsent: ['1']
       }
     }
   };

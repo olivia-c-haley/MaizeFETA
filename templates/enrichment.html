@@ -13,16 +13,15 @@
   <script src="{{ url_for('static', filename='js/figure-export.js') }}"></script>
   <style>
     :root {
-      /* ── Pulled directly from the FETA logo ── */
       --ink: #1c1c14;
       --paper: #f4f2eb;
-      --cream: #f0ead8;       /* logo FETA lettering ivory */
-      --gold: #e8b84b;        /* logo gold/yellow track */
+      --cream: #f0ead8;
+      --gold: #e8b84b;
       --gold-dark: #c49428;
       --peach-pale: #f5ddd0;
       --sky-pale: #d8eff5;
       --sky-dark: #4a9ab0;
-      --green: #407F3D;       /* logo background green */
+      --green: #407F3D;
       --green-dark: #2e5c2c;
       --green-light: #5a9e57;
       --green-pale: #d6ecd5;
@@ -40,7 +39,6 @@
       min-height: 100vh;
     }
 
-    /* ── NAV ── */
     nav {
       background: var(--green);
       display: flex;
@@ -79,7 +77,6 @@
     .nav-links a:hover { background: rgba(255,255,255,0.12); color: #fff; }
     .nav-links a.active { background: var(--sky-dark); color: #fff; }
 
-    /* ── HERO ── */
     .hero {
       background: linear-gradient(135deg, var(--green-dark) 0%, #3a6e37 60%, #407F3D 100%);
       padding: 3.5rem 2.5rem 3rem;
@@ -118,7 +115,6 @@
       line-height: 1.6;
     }
 
-    /* ── LAYOUT ── */
     .page-body {
       display: grid;
       grid-template-columns: 440px 1fr;
@@ -126,7 +122,6 @@
       min-height: calc(100vh - 160px);
     }
 
-    /* ── SIDEBAR (FORM) ── */
     .sidebar {
       background: var(--cream);
       border-right: 1px solid var(--border);
@@ -160,7 +155,6 @@
       color: var(--green-dark);
     }
 
-    /* ── MODE SELECTOR (background source) ── */
     .mode-selector { display: flex; gap: 0.4rem; margin-bottom: 1rem; }
     .mode-btn {
       flex: 1; padding: 0.55rem 0.5rem; border: 1.5px solid var(--border); border-radius: 8px;
@@ -172,7 +166,6 @@
     .mode-btn.active { background: var(--sky-dark); border-color: var(--sky-dark); color: #fff; }
     .mode-btn .mode-icon { display: block; font-size: 1.1rem; margin-bottom: 0.2rem; }
 
-    /* file drop zone (custom background upload) */
     .drop-zone {
       border: 2px dashed var(--border);
       border-radius: 8px;
@@ -202,7 +195,6 @@
     }
     .example-download-link:hover { text-decoration: underline; }
 
-    /* whole-genome dropdown sub-panel */
     .genome-select-row select { width: 100%; }
 
     textarea {
@@ -264,7 +256,6 @@
       color: #888;
     }
 
-    /* ontology rows */
     .ontology-row {
       display: flex;
       align-items: center;
@@ -304,7 +295,6 @@
     select:disabled { opacity: 0.4; cursor: default; background: #f0ede6; }
     select:not(:disabled):focus { outline: none; border-color: var(--green-light); }
 
-    /* pvalue row */
     .pvalue-row {
       display: flex;
       gap: 0.75rem;
@@ -328,7 +318,6 @@
     .pvalue-select-row label { font-size: 0.82rem; white-space: nowrap; }
     .pvalue-select-row select { max-width: 100px; }
 
-    /* submit */
     .run-btn {
       width: 100%;
       padding: 0.85rem;
@@ -365,7 +354,6 @@
       margin: 1.25rem 0;
     }
 
-    /* ── RESULTS PANEL ── */
     .results-panel {
       padding: 2rem 2.25rem;
       overflow-y: auto;
@@ -383,7 +371,6 @@
     .results-placeholder .big-icon { font-size: 3.5rem; opacity: 0.3; }
     .results-placeholder p { font-size: 0.9rem; max-width: 280px; line-height: 1.6; }
 
-    /* ── TABS ── */
     .tabs-wrapper { margin-bottom: 1rem; }
     .tab-bar {
       display: flex;
@@ -416,7 +403,6 @@
     }    .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    /* ── TABLE ── */
     .table-wrap {
       overflow-x: auto;
       overflow-y: auto;
@@ -462,7 +448,6 @@
     thead th.sort-desc .sort-icon { opacity: 1; }
     thead th.sort-asc  .sort-icon .desc { opacity: 0.3; }
     thead th.sort-desc .sort-icon .asc  { opacity: 0.3; }
-    /* Genes column not sortable */
     thead th.no-sort { cursor: default; }
     thead th.no-sort:hover { background: var(--green); }
     tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
@@ -478,12 +463,36 @@
       font-family: 'Instrument Sans', sans-serif;
       font-size: 0.875rem;
       white-space: nowrap;
-      max-width: 260px;
+      max-width: var(--name-col-w, 260px);
       overflow: hidden;
       text-overflow: ellipsis;
       cursor: default;
     }
-    /* ── VIZ-SELECT CHECKBOX COLUMN ── */
+    /* Column widths are driven by custom properties set on the <table>, so a
+       dragged width survives the full tbody re-render that sorting performs. */
+    thead th[data-col="name"]  { width: var(--name-col-w, 260px); }
+    thead th[data-col="label"] { width: var(--id-col-w, auto); }
+    td.id-cell {
+      max-width: var(--id-col-w, none);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    thead th.resizable { padding-right: 1.1rem; }
+    .col-resizer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 9px;
+      height: 100%;
+      cursor: col-resize;
+      user-select: none;
+      touch-action: none;
+      background: linear-gradient(to right, transparent 0 3px, rgba(255,255,255,0.45) 3px 5px, transparent 5px);
+    }
+    .col-resizer:hover, .col-resizer.dragging {
+      background: linear-gradient(to right, transparent 0 3px, #fff 3px 5px, transparent 5px);
+    }
+    table.col-resizing { cursor: col-resize; user-select: none; }
     th.select-col, td.select-col {
       width: 32px;
       min-width: 32px;
@@ -498,6 +507,20 @@
       cursor: pointer;
     }
     .viz-select-checkbox:disabled { cursor: not-allowed; opacity: 0.35; }
+    .viz-deselect-btn {
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--green);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.3rem 0.65rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .viz-deselect-btn:hover:not(:disabled) { background: var(--sky-pale); border-color: var(--green); }
+    .viz-deselect-btn:disabled { color: #bbb; cursor: not-allowed; }
     .viz-select-bar {
       display: flex;
       align-items: center;
@@ -522,7 +545,6 @@
     .badge-over { background: var(--green-pale); color: var(--green-dark); }
     .badge-under { background: var(--peach-pale); color: #7a4000; }
 
-    /* ── CHART AREA ── */
     .chart-section {
       background: var(--cream);
       border: 1px solid var(--border);
@@ -559,7 +581,6 @@
     .dl-btn:hover { background: var(--sky-pale); border-color: var(--sky-dark); }
     .chart-canvas-wrap { position: relative; max-height: 420px; }
 
-    /* ── RESULTS ACTIONS ── */
     .results-actions {
       display: flex;
       gap: 0.75rem;
@@ -587,7 +608,6 @@
     }
     .action-btn.primary:hover { background: var(--gold-dark); color: #fff; }
 
-    /* Loading */
     .loading-state {
       display: flex;
       flex-direction: column;
@@ -606,7 +626,6 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* No results */
     .no-results {
       padding: 2.5rem 1rem;
       text-align: center;
@@ -615,7 +634,6 @@
       font-size: 0.82rem;
     }
 
-    /* ── FIGURE SWITCHER ── */
     .fig-switcher {
       display: flex;
       gap: 0.35rem;
@@ -644,7 +662,6 @@
     .fig-panel { display: none; }
     .fig-panel.active { display: block; }
 
-    /* emap SVG styles */
     .emap-wrap {
       width: 100%;
       overflow: hidden;
@@ -658,7 +675,6 @@
     .emap-node text { pointer-events: none; font-family: 'Instrument Sans', sans-serif; }
     .emap-link { stroke: #bbb; stroke-opacity: 0.6; fill: none; }
 
-    /* dotplot */
     .dotplot-wrap {
       width: fit-content;
       max-width: 100%;
@@ -670,7 +686,6 @@
     }
     .dotplot-wrap svg { display: block; overflow: visible; }
 
-    /* legend */
     .chart-legend {
       display: flex;
       gap: 1.25rem;
@@ -719,7 +734,6 @@
     }
     .cnet-toggle-btn:hover { background: var(--green); color: #fff; }
     .cnet-toggle-btn.off { background: var(--cream); border-color: var(--border); color: #aaa; }
-    /* ── CNET gene highlight input ── */
     .cnet-highlight-wrap {
       display: flex; align-items: center; gap: 0.45rem; flex-wrap: nowrap;
     }
@@ -751,7 +765,6 @@
     .cnet-highlight-status {
       font-size: 0.7rem; color: #888; font-family: 'DM Mono', monospace; white-space: nowrap;
     }
-    /* ── GENE PILLS ── */
     .genes-cell {
       max-width: 220px;
       white-space: normal;
@@ -792,7 +805,6 @@
     }
     .gene-pill-more:hover { background: var(--sky-pale); }
 
-    /* ── FOOTER ── */
     footer {
       background: var(--green-dark); color: rgba(255,255,255,0.5);
       padding: 1.25rem 2.5rem; font-size: 0.8rem;
@@ -809,13 +821,11 @@
     }
     .shake { animation: shake 0.35s ease; border-color: var(--red-soft) !important; box-shadow: 0 0 0 3px rgba(212,120,0,0.15) !important; }
 
-    /* Responsive */
     @media (max-width: 900px) {
       .page-body { grid-template-columns: 1fr; }
       .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
     }
 
-    /* ── General Notes accordion ── */
     .general-notes {
       margin-bottom: 1.25rem;
       border: 1px solid var(--border);
@@ -907,11 +917,9 @@
 
 <div class="page-body">
 
-  <!-- ── SIDEBAR ── -->
   <aside class="sidebar">
     <form id="enrichment-form">
 
-      <!-- Step 1: background source -->
       <div class="step-block">
         <div class="step-label">
           <div class="step-num">1</div>
@@ -929,7 +937,6 @@
           </button>
         </div>
 
-        <!-- Custom-background sub-panel -->
         <div id="background-upload-subpanel">
           <div class="drop-zone" id="background-drop-zone" onclick="document.getElementById('background-file-input').click()">
             <div class="drop-zone-icon">📂</div>
@@ -940,7 +947,6 @@
           <div id="background-upload-result" class="info-msg"></div>
         </div>
 
-        <!-- Whole-genome sub-panel -->
         <div id="background-genome-subpanel" style="display:none;">
           <div class="genome-select-row">
             <select id="genome-select">
@@ -979,7 +985,6 @@
 
       <hr class="divider">
 
-      <!-- Step 2 -->
       <div class="step-block">
         <div class="step-label">
           <div class="step-num">2</div>
@@ -996,7 +1001,6 @@
 
       <hr class="divider">
 
-      <!-- Step 3 -->
       <div class="step-block">
         <div class="step-label">
           <div class="step-num">3</div>
@@ -1078,7 +1082,6 @@
 
       <hr class="divider">
 
-      <!-- Step 4 -->
       <div class="step-block">
         <div class="step-label">
           <div class="step-num">4</div>
@@ -1102,7 +1105,6 @@
 
       <hr class="divider">
 
-      <!-- Step 4 -->
       <button class="run-btn" type="submit" id="run-btn">
         Run Enrichment Analysis
       </button>
@@ -1112,7 +1114,6 @@
     </form>
   </aside>
 
-  <!-- ── RESULTS PANEL ── -->
   <main class="results-panel" id="results-panel">
     <div class="results-placeholder" id="placeholder">
       <div class="big-icon"><span class="mode-icon" style="pointer-events:none;display:block;height:2.6rem;line-height:2.6rem;">
@@ -1152,23 +1153,17 @@ const ONTOLOGY_LABELS = {
   scatac: "Cell Type", gene_family: "Gene Family", wallace_traits: "Agronomic Traits", atlas_traits: "Agronomic Traits", deeploc: "Subcellular Localization", interproscan: "InterProScan"
 };
 
-/* ════════════════════════════════════════════
-   Step 1 — background source (custom upload or whole genome)
-   ════════════════════════════════════════════ */
 
-// Non-B73 NAM genotypes only have annotation coverage for this subset
-// of ontology options; B73 has coverage for all of them. Mirrors the
-// backend's ontology_keys_for() in flask_render.py.
-// GOMAP, E2P2 EC, and E2P2 Pathways now have per-genotype annotation files
-// for every NAM founder (they used to be B73-only), so they're included here too.
+// Non-B73 NAM genotypes only have annotation coverage for this subset of ontology options; B73 has
+// coverage for all of them. Mirrors the backend's ontology_keys_for() in flask_render.py.
 const NON_B73_ONTOLOGY_KEYS = new Set([
   "gomap", "pannzergo", "entapgo", "pannzerec", "e2p2ec", "e2p2pathways",
   "pfam", "deeploc", "interproscan"
 ]);
 
-let activeBackgroundMode = "upload"; // 'upload' | 'genome'
-let backgroundId       = null;  // set once a custom background is verified
-let backgroundGenotype = null;  // genotype driving ontology gating (either source)
+let activeBackgroundMode = "upload";
+let backgroundId       = null;
+let backgroundGenotype = null;
 let backgroundFile     = null;  // File staged for upload, pre-verification
 
 function setBackgroundMode(mode) {
@@ -1177,7 +1172,6 @@ function setBackgroundMode(mode) {
   document.getElementById("mode-genome").classList.toggle("active", mode === "genome");
   document.getElementById("background-upload-subpanel").style.display = mode === "upload" ? "block" : "none";
   document.getElementById("background-genome-subpanel").style.display = mode === "genome" ? "block" : "none";
-  // Switching modes invalidates whichever background was previously established.
   backgroundId = null;
   backgroundGenotype = null;
   lockOntologyStep();
@@ -1206,7 +1200,7 @@ function applyGenomeOntologyGating(genotype) {
     const sel = row.querySelector('select');
     let anySupported = false;
     Array.from(sel.options).forEach(opt => {
-      if (!opt.value) return; // skip the "Select ontology…" placeholder
+      if (!opt.value) return;
       const supported = isB73 || NON_B73_ONTOLOGY_KEYS.has(opt.value);
       opt.disabled = !supported;
       if (supported) anySupported = true;
@@ -1220,7 +1214,6 @@ function applyGenomeOntologyGating(genotype) {
   });
 }
 
-// ── Custom-background upload sub-panel ──
 const backgroundDropZone     = document.getElementById("background-drop-zone");
 const backgroundFileInput    = document.getElementById("background-file-input");
 const backgroundUploadResult = document.getElementById("background-upload-result");
@@ -1293,7 +1286,6 @@ async function verifyBackgroundFile(file) {
   return data;
 }
 
-// ── Whole-genome sub-panel ──
 document.getElementById("genome-select").addEventListener("change", function () {
   const result = document.getElementById("background-genome-result");
   backgroundId = null;
@@ -1335,7 +1327,6 @@ const barColorLegends = {};
 const MAX_VIZ_SELECT = 20;
 const vizSelections = {};
 
-/* ── gene counter ── */
 genesArea.addEventListener("input", updateGeneCount);
 function updateGeneCount() {
   const lines = genesArea.value.trim().split("\n").filter(g => g.trim());
@@ -1356,7 +1347,6 @@ document.querySelectorAll('.ontology-row input[type="checkbox"]').forEach(cb => 
   });
 });
 
-/* ── FORM SUBMIT ── */
 document.getElementById("enrichment-form").addEventListener("submit", async function (e) {
   e.preventDefault();
   const bgWarn = document.getElementById("background-warning-msg");
@@ -1394,7 +1384,6 @@ document.getElementById("enrichment-form").addEventListener("submit", async func
 
   const formData = new FormData();
   formData.append("genes", genes.join("\n"));
-  // Carry forward whichever background identity Step 1 established.
   if (backgroundId) formData.append("background_id", backgroundId);
   else formData.append("genome", backgroundGenotype);
   formData.append("pvalue", document.getElementById("pvalue").value);
@@ -1406,7 +1395,6 @@ document.getElementById("enrichment-form").addEventListener("submit", async func
 
   try {
 
-    ///////////////// jp polling code /////////////////////////////////////////
 
     //Step 1: Fire and forget the heavy query. We are loading to /start_query first, which will then pass the data to /upload
     fetch("/start_query", {
@@ -1429,10 +1417,6 @@ document.getElementById("enrichment-form").addEventListener("submit", async func
                     btn.disabled = false;
                     panel.innerHTML = "";
                     if (jobStatus.data && jobStatus.data.error) {
-                        // Security audit Finding 2: a job-failure message can
-                        // (today, or after a future code change) carry text
-                        // derived from user input -- always escape before
-                        // this reaches innerHTML.
                         panel.innerHTML = `<p style="color:var(--red-soft);padding:2rem;">${escapeHtml(jobStatus.data.error)}</p>`;
                         return;
                     }
@@ -1449,7 +1433,7 @@ document.getElementById("enrichment-form").addEventListener("submit", async func
                 btn.disabled = false;
                 panel.innerHTML = `<p style="color:var(--red-soft);padding:2rem;">Network error while checking query status: ${escapeHtml(err)}</p>`;
             });
-        }, 5000); // Check every 5 seconds
+        }, 5000);
       })
       .catch(err => {
         btn.disabled = false;
@@ -1462,9 +1446,6 @@ document.getElementById("enrichment-form").addEventListener("submit", async func
   }
 });
 
-/* ════════════════════
-   RENDER RESULTS
-   ════════════════════ */
 function renderResults(data, panel) {
   panel.innerHTML = "";
 
@@ -1483,8 +1464,8 @@ function renderResults(data, panel) {
                         .find(r => r && r.query_size !== undefined);
   if (sizeRow) {
     const fmt        = n => Number(n).toLocaleString();
-    const fgIn       = sizeRow.query_input_size;        // unique genes the user submitted (foreground)
-    const fgUsed     = sizeRow.query_size;              // ...of which are in the background
+    const fgIn       = sizeRow.query_input_size;
+    const fgUsed     = sizeRow.query_size;
     const bgUsed     = sizeRow.background_size;         // background genes used in every calculation
     const bgIn       = (sizeRow.background_input_size !== undefined) ? sizeRow.background_input_size : bgUsed;
     const fgExcluded = fgIn - fgUsed;
@@ -1511,7 +1492,6 @@ function renderResults(data, panel) {
     panel.appendChild(note);
   }
 
-  // General Notes accordion
   if (!document.getElementById('general-notes')) {
     const gn = document.createElement('div');
     gn.innerHTML = `\n  <!-- General Notes accordion -->\n  <details class="general-notes" id="general-notes">\n    <summary>General Notes</summary>\n    <div class="gn-body">\n      <div class="gn-grid">\n        <div class="gn-item"><span class="gn-term">ID</span><span class="gn-def">The identifier for the annotation term (e.g. a GO accession like GO:0006915, a KEGG pathway ID, a Pfam domain accession, or a trait name).</span></div>\n        <div class="gn-item"><span class="gn-term">Name</span><span class="gn-def">The human-readable description of the annotation term.</span></div>\n        <div class="gn-item"><span class="gn-term">FES</span><span class="gn-def">Fold Enrichment Score — how many times more (or less) frequent this term is in your query set than expected by chance (Gene Ratio ÷ Expected Ratio). 1.0 = no enrichment; shown as ∞ if the term is absent from the rest of the background.</span></div>\n        <div class="gn-item"><span class="gn-term">Odds Ratio</span><span class="gn-def">An effect-size statistic from Fisher's Exact Test's 2×2 contingency table, comparing the odds of a gene being annotated to this term inside your query set vs. outside it. Larger values indicate stronger association; shown as ∞ when every background gene outside the term is also outside the query (or vice versa).</span></div>\n        <div class="gn-item"><span class="gn-term">Adj. p-value</span><span class="gn-def">The p-value after correction for multiple testing (Bonferroni or Benjamini–Hochberg, as selected). This is the value used to determine significance.</span></div>\n        <div class="gn-item"><span class="gn-term">Type</span><span class="gn-def"><strong>Over-enriched:</strong> The term appears in your query gene set at a higher proportion than expected from the background genome. <strong>Under-enriched:</strong> The term appears less frequently than expected</span></div>\n        <div class="gn-item"><span class="gn-term">Hits</span><span class="gn-def">The number of genes in your query set that are annotated to this term.</span></div>\n        <div class="gn-item"><span class="gn-term">Expected Hits</span><span class="gn-def">The number of hits expected by chance, given the size of your query set and the background frequency of this term.</span></div>\n        <div class="gn-item"><span class="gn-term">Gene Ratio</span><span class="gn-def">The proportion of your query genes annotated to this term (Hits ÷ number of your query genes found in the background).</span></div>\n        <div class="gn-item"><span class="gn-term">Expected Ratio</span><span class="gn-def">The background proportion of all genes annotated to this term (Genes annotated with the term that are in your background ÷ total genes in your background — your uploaded list, or the whole genome if you chose one).</span></div>\n        <div class="gn-item"><span class="gn-term">Genes</span><span class="gn-def">The specific gene model IDs in your query set that are annotated to this term.</span></div>\n      </div>\n    </div>\n  </details>\n`;
@@ -1553,23 +1533,24 @@ function renderResults(data, panel) {
       // user actively edits the selection.
       vizSelections[key] = new Set(top.map(r => r.label));
 
-      /* ── VIZ-SELECT STATUS BAR ── */
       const selectBar = document.createElement("div");
       selectBar.className = "viz-select-bar";
       selectBar.innerHTML = `
         <span>Check up to ${MAX_VIZ_SELECT} terms below to include in the visualizations —
-          <span class="viz-select-count" id="viz-select-count-${key}"></span> selected</span>`;
+          <span class="viz-select-count" id="viz-select-count-${key}"></span> selected</span>
+        <button type="button" class="viz-deselect-btn" id="viz-deselect-${escapeHtml(key)}"
+                onclick="deselectAllVizTerms('${escapeHtml(key)}')">Deselect all</button>`;
       pane.appendChild(selectBar);
 
-      /* ── TABLE ── */
       const tableWrap = document.createElement("div");
       tableWrap.className = "table-wrap";
       const table = document.createElement("table");
       const sortIcon = `<span class="sort-icon"><span class="asc"></span><span class="desc"></span></span>`;
+      const colResizer = `<span class="col-resizer" title="Drag to resize — double-click to fit the longest value"></span>`;
       table.innerHTML = `<thead><tr>
         <th class="select-col no-sort" title="Include in visualizations"></th>
-        <th data-col="label" data-type="str">ID${sortIcon}</th>
-        <th data-col="name"  data-type="str">Name${sortIcon}</th>
+        <th data-col="label" data-type="str" class="resizable">ID${sortIcon}${colResizer}</th>
+        <th data-col="name"  data-type="str" class="resizable">Name${sortIcon}${colResizer}</th>
         <th data-col="fold_enrichment" data-type="num" title="Fold Enrichment Score" class="sort-desc">FES${sortIcon}</th>
         <th data-col="odds_ratio"  data-type="num">Odds Ratio${sortIcon}</th>
         <th data-col="adj_p_value" data-type="num">Adj. p-value${sortIcon}</th>
@@ -1585,11 +1566,10 @@ function renderResults(data, panel) {
       tableWrap.appendChild(table);
       pane.appendChild(tableWrap);
 
-      // Attach sort state and initial render
       const tableRows = sorted.map(r => ({ ...r, gene_ratio: r.hits / totalQueryGenes }));
       attachTableSort(table, tbody, tableRows, totalQueryGenes, "fold_enrichment", "desc", key);
+      attachColumnResize(table);
 
-      /* ── Figure section HTML ── */
       const figSection = document.createElement("div");
       figSection.className = "chart-section";
       const barId    = `bar-${key}`;
@@ -1655,7 +1635,6 @@ function renderResults(data, panel) {
       `;
       pane.appendChild(figSection);
 
-      /* build all figures after DOM insert */
       setTimeout(() => {
         buildBarChart(barId, top, label, totalQueryGenes);
         buildDotPlot(dotId, top, totalQueryGenes);
@@ -1683,7 +1662,6 @@ function renderResults(data, panel) {
   wrapper.appendChild(panesWrap);
   panel.appendChild(wrapper);
 
-  /* ── TAB switching ── */
   tabBar.addEventListener("click", e => {
     const btn = e.target.closest(".tab-btn");
     if (!btn) return;
@@ -1693,7 +1671,6 @@ function renderResults(data, panel) {
     panesWrap.querySelector(`[data-tab-pane="${btn.dataset.tab}"]`)?.classList.add("active");
   });
 
-  /* ── FIGURE switcher ── */
   panesWrap.addEventListener("click", e => {
     const btn = e.target.closest(".fig-btn");
     if (!btn) return;
@@ -1735,9 +1712,6 @@ function renderResults(data, panel) {
   });
 }
 
-/* ════════════════════════════
-   TABLE SORT
-   ════════════════════════════ */
 /* Escape a string for safe insertion into HTML text or attribute contexts. */
 function escapeHtml(str) {
   return String(str)
@@ -1779,7 +1753,7 @@ function renderTableRows(tbody, rows, totalQueryGenes, key) {
       : "";
     tr.innerHTML = `
       ${checkboxCell}
-      <td><span style="font-family:'DM Mono',monospace;font-size:0.875rem;color:var(--green)">${row.label}</span></td>
+      <td class="id-cell" title="${escapeHtml(row.label)}"><span style="font-family:'DM Mono',monospace;font-size:0.875rem;color:var(--green)">${row.label}</span></td>
       <td class="name-cell" title="${safeName}">${safeName}</td>
       <td>${formatStat(row.fold_enrichment)}</td>
       <td>${formatStat(row.odds_ratio)}</td>
@@ -1814,6 +1788,17 @@ function onVizSelectChange(checkbox) {
   updateVizSelectCount(key);
 }
 
+// Clear every checked row for one ontology, including boxes the selection cap
+// had disabled, and refresh the counter and button state.
+function deselectAllVizTerms(key) {
+  vizSelections[key] = new Set();
+  document.querySelectorAll(`.viz-select-checkbox[data-key="${key}"]`).forEach(cb => {
+    cb.checked = false;
+    cb.disabled = false;
+  });
+  updateVizSelectCount(key);
+}
+
 function updateVizSelectCount(key) {
   const el = document.getElementById(`viz-select-count-${key}`);
   if (!el) return;
@@ -1821,10 +1806,86 @@ function updateVizSelectCount(key) {
   el.textContent = `${n} / ${MAX_VIZ_SELECT}`;
   el.classList.toggle("limit-reached", n >= MAX_VIZ_SELECT);
 
+  const btn = document.getElementById(`viz-deselect-${key}`);
+  if (btn) btn.disabled = n === 0;
+
   // Disable any not-yet-checked boxes once the cap is reached, so the user
   // gets immediate feedback instead of relying on the silent revert above.
   document.querySelectorAll(`.viz-select-checkbox[data-key="${key}"]`).forEach(cb => {
     if (!cb.checked) cb.disabled = n >= MAX_VIZ_SELECT;
+  });
+}
+
+// Drag-to-resize for the ID and Name columns. The width lives in a custom
+// property on the <table>, so it survives the tbody re-render that sorting does.
+function attachColumnResize(table) {
+  const VAR = { label: "--id-col-w", name: "--name-col-w" };
+  const MIN = 70, MAX = 900;
+
+  // The click that closes a drag must not sort, but the flag has to clear itself
+  // on the next tick or it would swallow the user's next deliberate header click.
+  function suppressNextSort() {
+    table._suppressSort = true;
+    setTimeout(() => { table._suppressSort = false; }, 0);
+  }
+
+  function widestContent(colIndex) {
+    let widest = 0;
+    table.querySelectorAll("tbody tr").forEach(tr => {
+      const cell = tr.children[colIndex];
+      if (!cell) return;
+      const prevMax = cell.style.maxWidth, prevOverflow = cell.style.overflow;
+      cell.style.maxWidth = "none";
+      cell.style.overflow = "visible";
+      widest = Math.max(widest, cell.scrollWidth);
+      cell.style.maxWidth = prevMax;
+      cell.style.overflow = prevOverflow;
+    });
+    return widest;
+  }
+
+  table.querySelectorAll("thead th.resizable").forEach(th => {
+    const handle = th.querySelector(".col-resizer");
+    if (!handle) return;
+    const prop = VAR[th.dataset.col];
+    if (!prop) return;
+
+    handle.addEventListener("pointerdown", ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const startX = ev.clientX;
+      const startW = th.getBoundingClientRect().width;
+      handle.classList.add("dragging");
+      table.classList.add("col-resizing");
+      handle.setPointerCapture(ev.pointerId);
+
+      const onMove = e => {
+        const w = Math.min(MAX, Math.max(MIN, Math.round(startW + (e.clientX - startX))));
+        table.style.setProperty(prop, w + "px");
+      };
+      const onUp = () => {
+        handle.classList.remove("dragging");
+        table.classList.remove("col-resizing");
+        suppressNextSort();
+        handle.removeEventListener("pointermove", onMove);
+        handle.removeEventListener("pointerup", onUp);
+        handle.removeEventListener("pointercancel", onUp);
+      };
+      handle.addEventListener("pointermove", onMove);
+      handle.addEventListener("pointerup", onUp);
+      handle.addEventListener("pointercancel", onUp);
+    });
+
+    handle.addEventListener("click", ev => ev.stopPropagation());
+
+    handle.addEventListener("dblclick", ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const idx = Array.prototype.indexOf.call(th.parentNode.children, th);
+      const fit = Math.min(MAX, Math.max(MIN, widestContent(idx) + 24));
+      table.style.setProperty(prop, fit + "px");
+      suppressNextSort();
+    });
   });
 }
 
@@ -1847,7 +1908,6 @@ function attachTableSort(table, tbody, rows, totalQueryGenes, initCol, initDir, 
       return 0;
     });
     renderTableRows(tbody, sorted, totalQueryGenes, key);
-    // Update header classes
     table.querySelectorAll("thead th[data-col]").forEach(th => {
       th.classList.remove("sort-asc", "sort-desc");
       if (th.dataset.col === sortCol) th.classList.add(sortDir === "asc" ? "sort-asc" : "sort-desc");
@@ -1856,6 +1916,9 @@ function attachTableSort(table, tbody, rows, totalQueryGenes, initCol, initDir, 
 
   table.querySelectorAll("thead th[data-col]").forEach(th => {
     th.addEventListener("click", () => {
+      // A resize drag ends with a click on the header; ignore that one so
+      // widening a column never also re-sorts the table.
+      if (table._suppressSort) { table._suppressSort = false; return; }
       if (th.dataset.col === sortCol) {
         sortDir = sortDir === "asc" ? "desc" : "asc";
       } else {
@@ -1866,12 +1929,9 @@ function attachTableSort(table, tbody, rows, totalQueryGenes, initCol, initDir, 
     });
   });
 
-  applySort(); // initial render
+  applySort();
 }
 
-/* ════════════════════════════
-   GENE PILL CELL RENDERER
-   ════════════════════════════ */
 function maizeGdbGeneUrl(geneModel) {
   return `https://www.maizegdb.org/gene_center/gene/${encodeURIComponent(geneModel)}`;
 }
@@ -1912,15 +1972,11 @@ function makeGenePills(genesStr, showMax = 5) {
   return `<div class="gene-pills">${visibleHtml}${hiddenHtml}${btn}</div>`;
 }
 
-/* ════════════════════════════
-   1. BAR CHART (with ID labels)
-   ════════════════════════════ */
 function buildBarChart(canvasId, rows, label, totalGenes) {
   const canvas = document.getElementById(canvasId);
   if (!canvas) return;
   if (chartInstances[canvasId]) { chartInstances[canvasId].destroy(); }
 
-  // Label: "ID — Name (truncated)"
   const yLabels = rows.map(r => {
     const name = r.name.length > 35 ? r.name.slice(0, 32) + "…" : r.name;
     return `${r.label} · ${name}`;
@@ -1936,7 +1992,7 @@ function buildBarChart(canvasId, rows, label, totalGenes) {
   function fePlotValue(r) {
     if (typeof r.fold_enrichment === "number") return r.fold_enrichment;
     if (r.fold_enrichment === "Infinity") return maxFiniteFE * 1.15;
-    return 0; // "N/A"
+    return 0;
   }
   const feValues = rows.map(fePlotValue);
 
@@ -2009,9 +2065,6 @@ function buildBarChart(canvasId, rows, label, totalGenes) {
   chartInstances[canvasId].resize();
 }
 
-/* ════════════════════════════
-   2. DOT PLOT (D3 SVG)
-   ════════════════════════════ */
 /* Shared floating tooltip — shows instantly on mouseenter/mousemove instead
    of relying on the browser's native <title> hover delay. One div, reused
    across all SVG charts that need a hover tooltip. */
@@ -2064,7 +2117,6 @@ function buildDotPlot(containerId, rows, totalGenes) {
 
   const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
 
-  /* scales */
   // Fold Enrichment Score can arrive as the JSON-safe sentinel strings
   // "Infinity" or "N/A" instead of a plain number (see formatStat/
   // sortableNum) — for plotting, cap "Infinity" just past the largest
@@ -2076,7 +2128,7 @@ function buildDotPlot(containerId, rows, totalGenes) {
   function fePlotValue(r) {
     if (typeof r.fold_enrichment === "number") return r.fold_enrichment;
     if (r.fold_enrichment === "Infinity") return maxFiniteFE * 1.15;
-    return 0; // "N/A"
+    return 0;
   }
   const feValues = rows.map(fePlotValue);
   // Range starts at 14 (not 0) so low-FES bubbles never render flush against
@@ -2098,7 +2150,6 @@ function buildDotPlot(containerId, rows, totalGenes) {
   const maxTermSize = d3.max(rows, r => r.total_genes_in_label);
   const rScale      = d3.scaleSqrt().domain([0, maxTermSize]).range([4, 18]);
 
-  // Separate color scales: green for Overenriched, orange for Underenriched
   const logPs = rows.map(r => -Math.log10(r.adj_p_value));
 
   const overRows  = rows.filter(r => r.type === "Overenriched");
@@ -2110,11 +2161,9 @@ function buildDotPlot(containerId, rows, totalGenes) {
   const overExtent  = d3.extent(overLogPs.length  ? overLogPs  : [0, 1]);
   const underExtent = d3.extent(underLogPs.length ? underLogPs : [0, 1]);
 
-  // Deep green → pale blue-green for Overenriched
   const overColorScale = d3.scaleSequential(d3.interpolate("#d8eff5", "#2e5c2c"))
     .domain([overExtent[0], overExtent[1]]);
 
-  // Pale orange → deep orange for Underenriched
   const underColorScale = d3.scaleSequential(d3.interpolate("#fde8c8", "#a84800"))
     .domain([underExtent[0], underExtent[1]]);
 
@@ -2124,14 +2173,12 @@ function buildDotPlot(containerId, rows, totalGenes) {
       : overColorScale(logPs[i]);
   }
 
-  /* grid lines */
   g.append("g").attr("class", "grid")
     .attr("transform", `translate(0,${height})`)
     .call(d3.axisBottom(xScale).ticks(4).tickSize(-height).tickFormat(""))
     .selectAll("line").attr("stroke", "#e8e4da").attr("stroke-dasharray", "3,3");
   g.select(".grid .domain").remove();
 
-  /* axes */
   g.append("g").attr("transform", `translate(0,${height})`)
     .call(d3.axisBottom(xScale).ticks(4).tickFormat(d3.format(".2~f")))
     .call(ax => ax.select(".domain").attr("stroke", "#ccc"))
@@ -2163,21 +2210,18 @@ function buildDotPlot(containerId, rows, totalGenes) {
     `Hits: ${r.hits}<br>Term size: ${r.total_genes_in_label}<br>` +
     `adj.p = ${r.adj_p_value.toExponential(2)}<br>${r.type}`);
 
-  /* ── defs for gradients ── */
   const defs = svg.append("defs");
 
   /* ── drag helper — makes any <g> draggable within the SVG ── */
   function makeDraggable(sel) {
-    // Insert an invisible hit-area rect spanning the group's full bounding box,
-    // with pointer-events forced on. Without this, groups whose visible content
-    // is unfilled (e.g. the "Hit count" legend's stroke-only circles) are only
-    // draggable by grabbing exact painted pixels (thin text), which reads as
-    // "not movable" — this makes the whole legend draggable from anywhere in it.
+    // Insert an invisible hit-area rect spanning the group's full bounding box, with pointer-events
+    // forced on. Without it, groups whose visible content is unfilled are only draggable by grabbing
+    // the exact painted pixels.
     const bbox = sel.node().getBBox();
     sel.insert("rect", ":first-child")
       .attr("x", bbox.x - 8).attr("y", bbox.y - 8)
       .attr("width", bbox.width + 16).attr("height", bbox.height + 16)
-      .attr("fill", "transparent")
+      .attr("fill", "none")
       .style("pointer-events", "all");
 
     sel.style("cursor", "grab")
@@ -2193,7 +2237,6 @@ function buildDotPlot(containerId, rows, totalGenes) {
       );
   }
 
-  /* ── size legend ── */
   const legX = width + 55, legY = 10;
   const lg = svg.append("g").attr("transform", `translate(${margin.left + legX}, ${margin.top + legY})`);
   lg.append("text").attr("font-size", 12.0).attr("font-weight", "bold").attr("fill", "#555").text("Term size");
@@ -2255,10 +2298,6 @@ function buildDotPlot(containerId, rows, totalGenes) {
   }
 }
 
-/* ════════════════════════════════════
-   3. CNET PLOT (clusterProfiler-style)
-   Terms + genes as bipartite force graph
-   ════════════════════════════════════ */
 function buildCnet(containerId, rows) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -2267,7 +2306,6 @@ function buildCnet(containerId, rows) {
   // Use a large internal canvas — SVG scales via viewBox/CSS to fill container
   const W = 1000, H = Math.max(600, Math.min(1000, rows.length * 42));
 
-  // ── Data ──
   const termNodes = rows.map((r, i) => ({
     id: `term_${i}`, kind: "term",
     label: r.label, name: r.name.replace(/\.\s*$/, ""),
@@ -2294,12 +2332,11 @@ function buildCnet(containerId, rows) {
     });
   });
 
-  // ── Sizing helpers ──
   const FONT_NAME = 12, FONT_ID = 11, PAD_X = 12, PAD_Y = 8, LINE_GAP = 4;
 
-  // Separate color scales for over- and under-enriched terms, both driven by
-  // −log₁₀(adj. p-value) — darker = more significant. Matches the Dot Plot's
-  // color convention so the same shade means the same thing across figures.
+  // Separate color scales for over- and under-enriched terms, both driven by -log10(adj. p-value);
+  // darker means more significant. Matches the Dot Plot's convention so the same shade means the same
+  // thing across figures.
   const overTermNodes  = termNodes.filter(n => n.type === "overenriched" || n.type !== "underenriched");
   const underTermNodes = termNodes.filter(n => n.type === "underenriched");
   const overLogPsCnet  = overTermNodes.map(n => n.logP);
@@ -2324,8 +2361,8 @@ function buildCnet(containerId, rows) {
   function approxW(str, fs) { return str.length * fs * 0.60; }
 
   termNodes.forEach(d => {
-    const idLine   = d.label;                  // e.g. "GO:0006952"
-    const nameLines = wrapWords(d.name, 20);   // wrapped term name
+    const idLine   = d.label;
+    const nameLines = wrapWords(d.name, 20);
     d.idLine    = idLine;
     d.nameLines = nameLines;
     const allLines = [idLine, ...nameLines];
@@ -2336,7 +2373,6 @@ function buildCnet(containerId, rows) {
 
   const geneR = d => Math.min(5 + d.degree * 1.8, 12);
 
-  // ── SVG — fixed internal size, scales via CSS viewBox ──
   const svg = d3.select(container).append("svg")
     .attr("id", `cnsvg-${containerId}`)
     .attr("width", W).attr("height", H)
@@ -2355,7 +2391,6 @@ function buildCnet(containerId, rows) {
     .on("end",   () => svg.style("cursor","grab"))
   );
 
-  // ── Simulation ──
   const sim = d3.forceSimulation(allNodes)
     .force("link", d3.forceLink(edges).id(d => d.id)
       .distance(d => {
@@ -2398,7 +2433,6 @@ function buildCnet(containerId, rows) {
     geneG.attr("transform", d => `translate(${d.x},${d.y})`);
   }
 
-  // ── Edges ──
   const edgeSel = zoomG.append("g").selectAll("line").data(edges).join("line")
     .attr("stroke", d => {
       const src = allNodes.find(n => n.id === (d.source.id ?? d.source));
@@ -2410,7 +2444,6 @@ function buildCnet(containerId, rows) {
       return src && src.type === "underenriched" ? "under-edge" : "over-edge";
     });
 
-  // ── Term nodes ──
   const termG = zoomG.append("g").selectAll(".term-node")
     .data(termNodes).join("g")
     .attr("class", d => `term-node ${d.type === "underenriched" ? "under-node" : "over-node"}`)
@@ -2426,7 +2459,6 @@ function buildCnet(containerId, rows) {
     .attr("fill", d => termColor(d))
     .attr("stroke", "#fff").attr("stroke-width", 2);
 
-  // ID line (top, monospace, slightly smaller)
   termG.append("text")
     .attr("class", d => d.type === "underenriched" ? "under-node-label" : "over-node-label")
     .attr("text-anchor", "middle")
@@ -2441,7 +2473,6 @@ function buildCnet(containerId, rows) {
     })
     .text(d => d.idLine);
 
-  // Divider line between ID and name
   termG.append("line")
     .attr("x1", d => -d.rectW / 2 + 8)
     .attr("x2", d =>  d.rectW / 2 - 8)
@@ -2456,7 +2487,6 @@ function buildCnet(containerId, rows) {
     .attr("stroke", "rgba(255,255,255,0.25)").attr("stroke-width", 0.8)
     .attr("pointer-events", "none");
 
-  // Name lines
   termG.each(function(d) {
     const g = d3.select(this);
     const totalH = (FONT_ID + LINE_GAP) + d.nameLines.length * (FONT_NAME + LINE_GAP);
@@ -2476,7 +2506,6 @@ function buildCnet(containerId, rows) {
   termG.append("title")
     .text(d => `${d.label}\n${d.name}\n−log₁₀(adj. p) = ${d.logP.toFixed(2)}\nHits: ${d.hits}`);
 
-  // ── Gene nodes ──
   const geneG = zoomG.append("g").selectAll(".gene-node")
     .data(geneNodes).join("g")
     .attr("class", d => `gene-node${d.hasOver ? "" : " under-only-gene"}`)
@@ -2508,7 +2537,7 @@ function buildCnet(containerId, rows) {
     sel.style("cursor", "grab")
       .call(d3.drag()
         .on("start", function(event) {
-          event.sourceEvent.stopPropagation(); // don't let the graph's pan/zoom eat this gesture
+          event.sourceEvent.stopPropagation();
           d3.select(this).style("cursor", "grabbing").raise();
         })
         .on("drag", function(event) {
@@ -2530,7 +2559,7 @@ function buildCnet(containerId, rows) {
     // Vertical rhythm: title → subtitle → bar → labels, each with its own
     // breathing room instead of the previous cramped 11px/10px gaps.
     const TITLE_Y    = 8;
-    const SUBTITLE_Y = TITLE_Y + 18;   // 26 — clear of the bold title's descenders
+    const SUBTITLE_Y = TITLE_Y + 18;
     const BAR_Y      = SUBTITLE_Y + 14; // 40 — clear of the subtitle before the bar starts
     const BAR_H      = 70;
     const BOX_W = 104, BOX_H = 148;
@@ -2558,7 +2587,7 @@ function buildCnet(containerId, rows) {
   }
 
   const cnetLegends = {};
-  const CNET_LEGEND_SPACING = 158; // clears the 148px-tall legend box plus a 10px gap
+  const CNET_LEGEND_SPACING = 158;
   if (overTermNodes.length > 0) {
     cnetLegends.over = drawCnetColorLegend(
       14, 14, `cnet-grad-over-${containerId}`, "#2e5c2c", "#a8d5be", overExtentCnet, "Over (enriched)"
@@ -2586,19 +2615,16 @@ function buildCnet(containerId, rows) {
   sim.stop();
   for (let i = 0; i < 300; i++) sim.tick();
 
-  // Clamp positions within canvas
   allNodes.forEach(d => {
     const pad = d.kind === "term"
       ? Math.max(d.rectW, d.rectH) / 2 + 4
       : geneR(d) + 14;
     d.x = Math.max(pad, Math.min(W - pad, d.x));
     d.y = Math.max(pad, Math.min(H - pad, d.y));
-    // Permanently freeze — simulation never moves these again
     d.fx = d.x;
     d.fy = d.y;
   });
 
-  // Initial render
   redraw();
 }
 
@@ -2606,7 +2632,6 @@ function downloadCnetTSV(key) {
   const container = document.getElementById(`cnet-${key}`);
   if (!container) return;
   const rows = [["Node", "Edge"]];
-  // Collect edges from the stored simulation data
   const allNodes = container._allNodes || [];
   const edges    = container._edges    || [];
   const nodeMap  = {};
@@ -2716,12 +2741,10 @@ function toggleUnderenriched(key) {
   container._underOn = !container._underOn;
   const vis = container._underOn ? null : "none";
 
-  // Hide/show under-enriched term nodes, their labels, and edges
   container._zoomG.selectAll(".under-node").attr("display", vis);
   container._zoomG.selectAll(".under-node-label").attr("display", vis);
   container._zoomG.selectAll(".under-edge").attr("display", vis);
 
-  // Build set of visible term node IDs
   const visibleTermIds = new Set();
   if (container._allNodes) {
     container._allNodes.forEach(n => {
@@ -2735,12 +2758,10 @@ function toggleUnderenriched(key) {
 
   // Hide gene nodes that have no edges to any visible term
   if (container._edges) {
-    // Build map: geneId → set of connected termIds
     const geneTerms = {};
     container._edges.forEach(e => {
       const src = e.source?.id ?? e.source;
       const tgt = e.target?.id ?? e.target;
-      // src is term, tgt is gene (or vice versa)
       const termId = src.startsWith("term_") ? src : tgt;
       const geneId = src.startsWith("gene_") ? src : tgt;
       if (!geneTerms[geneId]) geneTerms[geneId] = new Set();
@@ -2758,7 +2779,6 @@ function toggleUnderenriched(key) {
       return hasVisibleEdge ? null : "none";
     });
   } else {
-    // Fallback: just hide under-only genes
     container._zoomG.selectAll(".under-only-gene").attr("display", vis);
     container._zoomG.selectAll(".under-only-gene-label").attr("display", vis);
   }
@@ -2854,9 +2874,6 @@ function redrawFigureFromSelection(figType, key) {
   }
 }
 
-/* ────────────────────────────────────────────────────
-   Toggle Underenriched — BAR CHART
-   ──────────────────────────────────────────────────── */
 function toggleUnderenrichedBar(key) {
   const barId  = `bar-${key}`;
   const canvas = document.getElementById(barId);
@@ -2868,7 +2885,6 @@ function toggleUnderenrichedBar(key) {
 
   buildBarChart(barId, filteredRows, canvas._label, canvas._totalGenes);
 
-  // Re-stamp state after rebuild (buildBarChart destroys/recreates the chart instance)
   const newCanvas = document.getElementById(barId);
   if (newCanvas) {
     newCanvas._sortedAll   = canvas._sortedAll;
@@ -2885,9 +2901,6 @@ function toggleUnderenrichedBar(key) {
   }
 }
 
-/* ────────────────────────────────────────────────────
-   Toggle Underenriched — DOT PLOT
-   ──────────────────────────────────────────────────── */
 function toggleUnderenrichedDot(key) {
   const dotId    = `dot-${key}`;
   const container = document.getElementById(dotId);
@@ -2899,7 +2912,6 @@ function toggleUnderenrichedDot(key) {
 
   buildDotPlot(dotId, filteredRows, container._totalGenes);
 
-  // Re-stamp state after rebuild (buildDotPlot clears container.innerHTML)
   const newContainer = document.getElementById(dotId);
   if (newContainer) {
     newContainer._sortedAll  = container._sortedAll;
@@ -2916,11 +2928,7 @@ function toggleUnderenrichedDot(key) {
 }
 
 
-/* ════════════════════════════
-   DOWNLOAD ACTIVE FIGURE
-   ════════════════════════════ */
 function downloadActiveFig(key, label, format) {
-  // Which fig panel is active?
   const activePanel = document.querySelector(`[data-panel][data-key="${key}"].active`);
   if (!activePanel) return;
   const figType = activePanel.dataset.panel;
@@ -3062,7 +3070,6 @@ function downloadTSV(data) {
   for (const [key, rows] of Object.entries(data)) {
     txt += `## ${ONTOLOGY_LABELS[key] || key}\n`;
     if (!rows.length) { txt += "No significant enrichments\n\n"; continue; }
-    // Column order mirrors the on-screen results table exactly.
     txt += "ID\tName\tFES\tOdds_Ratio\tAdj_p_value\tType\tHits\tExpected_Hits\tGene_Ratio\tExpected_Ratio\tGenes\n";
     rows.forEach(r => {
       const fe = (typeof r.fold_enrichment === "number") ? r.fold_enrichment.toFixed(4) : r.fold_enrichment;
@@ -3080,7 +3087,6 @@ function downloadTSV(data) {
   a.click();
 }
 
-// ── Load Genes validation ──
 document.getElementById("load-genes-btn").addEventListener("click", async function() {
   const btn = this;
   const resultBox = document.getElementById("load-genes-result");
@@ -3121,7 +3127,6 @@ document.getElementById("load-genes-btn").addEventListener("click", async functi
         applyGenomeOntologyGating(data.genotype);
       }
 
-      // Background couldn't be detected and no genes were found
       if (!data.genotype && nf.length === data.total) {
         resultBox.className = "load-genes-result err";
         resultBox.innerHTML = `⚠ <strong>Background could not be detected.</strong> Please complete Step 1 `
@@ -3132,12 +3137,8 @@ document.getElementById("load-genes-btn").addEventListener("click", async functi
       }
 
       const geno = data.genotype ? ` · Detected: <strong>${data.genotype}</strong>` : "";
-      // Mismatch warning: pasted genes auto-detect as a different genotype
+      // Mismatch warning: the pasted genes auto-detect as a different genotype
       // than the one pinned in Step 1.
-      // Security audit Finding 2: `data.warning` and every gene id in `nf`
-      // are either raw text the user pasted into the genes textarea or a
-      // value the server echoes back on the user's behalf -- escape before
-      // interpolating into HTML that gets assigned to innerHTML below.
       const warn = data.warning ? `<div class="load-genes-warn">⚠ ${escapeHtml(data.warning)}</div>` : "";
       if (nf.length === 0) {
         resultBox.className = "load-genes-result ok";
@@ -3162,7 +3163,6 @@ document.getElementById("load-genes-btn").addEventListener("click", async functi
   }
 });
 
-// ── Prefill from RNA-Seq page ──
 (async function() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("prefill") === "1") {
@@ -3173,11 +3173,9 @@ document.getElementById("load-genes-btn").addEventListener("click", async functi
     sessionStorage.removeItem("feta_prefill_genotype");
     sessionStorage.removeItem("feta_prefill_background");
 
-    // Prefer the gene universe the RNA-Seq page actually analyzed (i.e. the
-    // metric-filtered background, or the full uploaded/loaded gene set if
-    // no filter was applied) over a whole-genome background — it's a more
-    // accurate statistical background. Fall back to whole-genome by
-    // genotype if no background was forwarded, or if it fails validation.
+    // Prefer the gene universe the RNA-Seq page actually analyzed over a whole-genome background, since
+    // it is the more accurate statistical background. Fall back to whole-genome by genotype if none was
+    // forwarded or it fails validation.
     let usedForwardedBackground = false;
     if (background) {
       setBackgroundMode("upload");
@@ -3198,27 +3196,24 @@ document.getElementById("load-genes-btn").addEventListener("click", async functi
     if (genes) {
       document.getElementById("genes").value = genes;
       updateGeneCount();
-      // Trigger load genes validation automatically
       document.getElementById("load-genes-btn").click();
     }
   }
 })();
 </script>
 
-<!-- feedback form -->
 <script type="text/javascript">
   window.ATL_JQ_PAGE_PROPS = {
-    '883299e6': {  // feedback
+    '883299e6': {
       "triggerFunction": function(showCollectorDialog) {
-        //Requires that jQuery is available!
         jQuery(".feedback-form").click(function(e) {
           e.preventDefault();
           showCollectorDialog();
         });
       },
       fieldValues: {
-        recordWebInfo: '1', // field Name
-        recordWebInfoConsent: ['1'] // field Id
+        recordWebInfo: '1',
+        recordWebInfoConsent: ['1']
       }
     }
   };

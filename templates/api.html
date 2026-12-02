@@ -32,7 +32,6 @@
       min-height: 100vh;
     }
 
-    /* ── NAV ── */
     nav {
       background: var(--green);
       display: flex;
@@ -64,7 +63,6 @@
     .nav-links a:hover { background: rgba(255,255,255,0.12); color: #fff; }
     .nav-links a.active { background: rgba(255,255,255,0.18); color: #fff; }
 
-    /* ── HERO ── */
     .hero {
       background: linear-gradient(135deg, var(--green-dark) 0%, #3a6e37 60%, #407F3D 100%);
       padding: 3.5rem 2.5rem 3rem;
@@ -95,7 +93,6 @@
       line-height: 1.6;
     }
 
-    /* ── MAIN CONTENT ── */
     .api-body {
       max-width: 920px;
       margin: 0 auto;
@@ -143,7 +140,6 @@
     }
     .conv-list strong { color: var(--ink); }
 
-    /* ── ENDPOINT TABLE ── */
     .endpoint-table, .problem-table {
       width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem;
       background: #fff; border-radius: 10px; overflow: hidden;
@@ -170,7 +166,6 @@
     .method-badge.get  { background: var(--sky-dark); }
     .method-badge.post { background: var(--gold-dark); }
 
-    /* ── CODE TABS ── */
     .code-example { margin: 1rem 0 1.75rem; }
     .lang-tabs { display: flex; gap: 0.3rem; margin-bottom: 0; }
     .lang-tab-btn {
@@ -199,7 +194,6 @@
       font-size: 0.86rem; line-height: 1.6; color: #2c4f58;
     }
 
-    /* ── FOOTER ── */
     footer {
       background: var(--green-dark); color: rgba(255,255,255,0.5);
       padding: 1.25rem 2.5rem; font-size: 0.8rem;
@@ -493,17 +487,16 @@ Content-Type: application/problem+json; charset=utf-8
 
 <script type="text/javascript">
   window.ATL_JQ_PAGE_PROPS = {
-    '883299e6': {  // feedback
+    '883299e6': {
       "triggerFunction": function(showCollectorDialog) {
-        //Requires that jQuery is available!
         jQuery(".feedback-form").click(function(e) {
           e.preventDefault();
           showCollectorDialog();
         });
       },
       fieldValues: {
-        recordWebInfo: '1', // field Name
-        recordWebInfoConsent: ['1'] // field Id
+        recordWebInfo: '1',
+        recordWebInfoConsent: ['1']
       }
     }
   };

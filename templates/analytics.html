@@ -12,16 +12,15 @@
   <script src="{{ url_for('static', filename='js/security-utils.js') }}"></script>
   <style>
     :root {
-      /* ── Pulled directly from the FETA logo ── */
       --ink: #1c1c14;
       --paper: #f4f2eb;
-      --cream: #f0ead8;       /* logo FETA lettering ivory */
-      --gold: #e8b84b;        /* logo gold/yellow track */
+      --cream: #f0ead8;
+      --gold: #e8b84b;
       --gold-dark: #c49428;
       --peach-pale: #f5ddd0;
       --sky-pale: #d8eff5;
       --sky-dark: #4a9ab0;
-      --green: #407F3D;       /* logo background green */
+      --green: #407F3D;
       --green-dark: #2e5c2c;
       --green-light: #5a9e57;
       --green-pale: #d6ecd5;
@@ -39,7 +38,6 @@
       min-height: 100vh;
     }
 
-    /* ── NAV ── */
     nav {
       background: var(--green);
       display: flex;
@@ -78,7 +76,6 @@
     .nav-links a:hover { background: rgba(255,255,255,0.12); color: #fff; }
     .nav-links a.active { background: var(--sky-dark); color: #fff; }
 
-    /* ── HERO ── */
     .hero {
       background: linear-gradient(135deg, var(--green-dark) 0%, #3a6e37 60%, #407F3D 100%);
       padding: 3.5rem 2.5rem 3rem;
@@ -109,7 +106,6 @@
       line-height: 1.6;
     }
 
-    /* ── LAYOUT ── */
     .page-body {
       display: grid;
       grid-template-columns: 360px 1fr;
@@ -117,7 +113,6 @@
       min-height: calc(100vh - 160px);
     }
 
-    /* ── SIDEBAR (FORM) ── */
     .sidebar {
       background: var(--cream);
       border-right: 1px solid var(--border);
@@ -151,7 +146,6 @@
       color: var(--green-dark);
     }
 
-    /* ── MODE SELECTOR (background source) ── */
     .mode-selector { display: flex; gap: 0.4rem; margin-bottom: 1rem; }
     .mode-btn {
       flex: 1; padding: 0.55rem 0.5rem; border: 1.5px solid var(--border); border-radius: 8px;
@@ -163,7 +157,6 @@
     .mode-btn.active { background: var(--sky-dark); border-color: var(--sky-dark); color: #fff; }
     .mode-btn .mode-icon { display: block; font-size: 1.1rem; margin-bottom: 0.2rem; }
 
-    /* file drop zone (custom background upload) */
     .drop-zone {
       border: 2px dashed var(--border);
       border-radius: 8px;
@@ -251,7 +244,6 @@
       color: #888;
     }
 
-    /* ontology rows */
     .ontology-row {
       display: flex;
       align-items: center;
@@ -288,7 +280,6 @@
     select:disabled { opacity: 0.4; cursor: default; background: #f0ede6; }
     select:not(:disabled):focus { outline: none; border-color: var(--green-light); }
 
-    /* pvalue row */
     .pvalue-row {
       display: flex;
       gap: 0.75rem;
@@ -312,7 +303,6 @@
     .pvalue-select-row label { font-size: 0.82rem; white-space: nowrap; }
     .pvalue-select-row select { max-width: 100px; }
 
-    /* submit */
     .run-btn {
       width: 100%;
       padding: 0.85rem;
@@ -349,7 +339,6 @@
       margin: 1.25rem 0;
     }
 
-    /* ── RESULTS PANEL ── */
     .results-panel {
       padding: 2rem 2.25rem;
       overflow-y: auto;
@@ -367,7 +356,6 @@
     .results-placeholder .big-icon { font-size: 3.5rem; opacity: 0.3; }
     .results-placeholder p { font-size: 0.95rem; max-width: 340px; line-height: 1.5; }
 
-    /* ── TABLE ── */
     .table-wrap {
       overflow-x: auto;
       overflow-y: auto;
@@ -420,7 +408,6 @@
     .badge-over { background: var(--green-pale); color: var(--green-dark); }
     .badge-under { background: var(--peach-pale); color: #7a4000; }
 
-    /* ── CHART AREA ── */
     .chart-section {
       background: var(--cream);
       border: 1px solid var(--border);
@@ -457,7 +444,6 @@
     .dl-btn:hover { background: var(--sky-pale); border-color: var(--sky-dark); }
     .chart-canvas-wrap { position: relative; max-height: 420px; }
 
-    /* ── RESULTS ACTIONS ── */
     .results-actions {
       display: flex;
       gap: 0.75rem;
@@ -485,7 +471,6 @@
     }
     .action-btn.primary:hover { background: var(--gold-dark); color: #fff; }
 
-    /* Loading */
     .loading-state {
       display: flex;
       flex-direction: column;
@@ -503,7 +488,6 @@
       animation: spin 0.8s linear infinite;
     }    @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* No results */
     .no-results {
       padding: 2.5rem 1rem;
       text-align: center;
@@ -512,7 +496,6 @@
       font-size: 0.9rem;
     }
 
-    /* ── FIGURE SWITCHER ── */
     .fig-switcher {
       display: flex;
       gap: 0.35rem;
@@ -541,7 +524,6 @@
     .fig-panel { display: none; }
     .fig-panel.active { display: block; }
 
-    /* emap SVG styles */
     .emap-wrap {
       width: 100%;
       overflow: hidden;
@@ -555,7 +537,6 @@
     .emap-node text { pointer-events: none; font-family: 'Instrument Sans', sans-serif; }
     .emap-link { stroke: #bbb; stroke-opacity: 0.6; fill: none; }
 
-    /* dotplot */
     .dotplot-wrap {
       width: fit-content;
       max-width: 100%;
@@ -566,7 +547,6 @@
     }
     .dotplot-wrap svg { display: block; }
 
-    /* ggPlantmap multi-panel */
     .gpm-view-switcher {
       display: flex; gap: 0.35rem; margin-bottom: 0.75rem;
     }
@@ -597,7 +577,6 @@
       flex: 1 1 100%;
     }
 
-    /* legend */
     .chart-legend {
       display: flex;
       gap: 1.25rem;
@@ -626,7 +605,6 @@
     }
     .cnet-toggle-btn:hover { background: var(--green); color: #fff; }
     .cnet-toggle-btn.off { background: var(--cream); border-color: var(--border); color: #aaa; }
-    /* ── GENE PILLS ── */
     .gene-pills { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
     .gene-pill {
       font-family: 'DM Mono', monospace;
@@ -651,7 +629,6 @@
     }
     .gene-pill-more:hover { background: var(--sky-pale); }
 
-    /* ── FOOTER ── */
     footer {
       background: var(--green-dark); color: rgba(255,255,255,0.5);
       padding: 1.25rem 2.5rem; font-size: 0.8rem;
@@ -668,13 +645,11 @@
     }
     .shake { animation: shake 0.35s ease; border-color: var(--red-soft) !important; box-shadow: 0 0 0 3px rgba(212,120,0,0.15) !important; }
 
-    /* Responsive */
     @media (max-width: 768px) {
       .page-body { grid-template-columns: 1fr; }
       .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
     }
 
-    /* ── TABS ── */
     .tab-bar {
       display: flex;
       gap: 0;
@@ -702,7 +677,6 @@
     }
     .tab-content { padding: 0 1.5rem 1.5rem; }
 
-    /* ── PSAURON split layout ── */
     .psauron-split {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -720,7 +694,6 @@
     }
     .psauron-right .table-wrap table { min-width: 0; width: 100%; }
 
-    /* ── ANALYTICS PAGE ── */
     .psauron-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -794,7 +767,6 @@
       align-items: flex-start;
       gap: 0.65rem;
     }
-    /* ── Genotype detection status ── */
     .genotype-status {
       display: flex;
       align-items: center;
@@ -874,11 +846,9 @@
 
 <div class="page-body">
 
-  <!-- ── SIDEBAR ── -->
   <aside class="sidebar">
     <form id="analytics-form">
 
-      <!-- Step 1: background source -->
       <div class="step-block">
         <div class="step-label">
           <div class="step-num">1</div>
@@ -901,7 +871,6 @@
           <div class="info-msg show">Genotype is detected automatically from your query gene list in Step 2, and that genotype's full annotation file is used as the background population.</div>
         </div>
 
-        <!-- Custom-background sub-panel -->
         <div id="analytics-background-upload-subpanel" style="display:none;">
           <div class="drop-zone" id="analytics-background-drop-zone" onclick="document.getElementById('analytics-background-file-input').click()">
             <div class="drop-zone-icon">📂</div>
@@ -915,7 +884,6 @@
 
       <hr class="divider">
 
-      <!-- Step 2 -->
       <div class="step-block">
         <div class="step-label">
           <div class="step-num">2</div>
@@ -928,7 +896,6 @@
           <a href="#" class="example-link" id="example-link">&#8599; Load example list</a>
           <span class="gene-count" id="gene-count">0 genes</span>
         </div>
-        <!-- Genotype detection status -->
         <div class="genotype-status" id="genotype-status" style="display:none;">
           <span class="genotype-status-icon" id="genotype-status-icon"></span>
           <span class="genotype-status-text" id="genotype-status-text"></span>
@@ -937,7 +904,6 @@
 
       <hr class="divider">
 
-      <!-- Step 3 -->
       <div class="step-block">
         <div class="step-label">
           <div class="step-num">3</div>
@@ -970,7 +936,6 @@
 
       <hr class="divider">
 
-      <!-- Step 4 -->
       <button class="run-btn" type="submit" id="run-btn" style="background:var(--sky-dark);">
         Run Analytics
       </button>
@@ -979,7 +944,6 @@
     </form>
   </aside>
 
-  <!-- ── RESULTS PANEL ── -->
   <main class="results-panel" id="results-panel">
     <div class="results-placeholder" id="placeholder">
       <div class="big-icon"><span class="mode-icon" style="pointer-events:none;display:block;height:2.6rem;line-height:2.6rem;">
@@ -988,7 +952,6 @@
       </div>
       <p>Select an analysis and submit your gene list to get started.</p>
     </div>
-    <!-- Tab bar — hidden until results load -->
     <div class="tab-bar" id="tab-bar" style="display:none;">
       <button class="tab-btn active" id="tab-psauron"     onclick="switchTab('psauron')">PSAURON</button>
       <button class="tab-btn"        id="tab-phylostratr" onclick="switchTab('phylostratr')">Phylostratr</button>
@@ -1000,10 +963,9 @@
 </div>
 
 <script>
-// ── Step 1: custom-background upload (mirrors the Enrichment page) ──
-let analyticsBackgroundMode     = "genome"; // 'genome' | 'upload' — default matches today's auto-detect behavior
-let analyticsBackgroundId       = null;     // set once a custom background is verified
-let analyticsBackgroundGenotype = null;     // genotype reported by the verified background
+let analyticsBackgroundMode     = "genome";
+let analyticsBackgroundId       = null;
+let analyticsBackgroundGenotype = null;
 let analyticsBackgroundFile     = null;     // File staged for upload, pre-verification
 
 function setAnalyticsBackgroundMode(mode) {
@@ -1012,7 +974,6 @@ function setAnalyticsBackgroundMode(mode) {
   document.getElementById("analytics-mode-upload").classList.toggle("active", mode === "upload");
   document.getElementById("analytics-background-genome-subpanel").style.display = mode === "genome" ? "block" : "none";
   document.getElementById("analytics-background-upload-subpanel").style.display = mode === "upload" ? "block" : "none";
-  // Switching modes invalidates whichever custom background was previously established.
   analyticsBackgroundId = null;
   analyticsBackgroundGenotype = null;
 }
@@ -1110,7 +1071,6 @@ document.getElementById("example-link").addEventListener("click", e => {
   resetGenotypeStatus();
 });
 
-// Toggle card selected state visually
 document.getElementById("cb-psauron").addEventListener("change", function() {
   document.getElementById("card-psauron").classList.toggle("selected", this.checked);
 });
@@ -1248,7 +1208,6 @@ function switchTab(name) {
 function renderAnalyticsResults(results, psauronChecked, phylostratrChecked) {
   const tabBar = document.getElementById("tab-bar");
 
-  // Show only tabs for analyses that ran
   document.getElementById("tab-psauron").style.display     = psauronChecked     ? "" : "none";
   document.getElementById("tab-phylostratr").style.display = phylostratrChecked ? "" : "none";
 
@@ -1272,7 +1231,6 @@ function renderAnalyticsResults(results, psauronChecked, phylostratrChecked) {
     }
   }
 
-  // Show tab bar and activate first visible tab
   tabBar.style.display = "flex";
   if (psauronChecked)          switchTab("psauron");
   else if (phylostratrChecked) switchTab("phylostratr");
@@ -1338,7 +1296,6 @@ function renderPsauron(data, panel) {
 
   panel.appendChild(section);
 
-  // ── Draw KDE chart ──
   const ctx = document.getElementById("psauron-kde-canvas").getContext("2d");
   new Chart(ctx, {
     type: "line",
@@ -1392,7 +1349,6 @@ function renderPsauron(data, panel) {
     }
   });
 
-  // ── Download PNG (with legend) ──
   document.getElementById("dl-kde-png").addEventListener("click", () => {
     const chartCanvas = document.getElementById("psauron-kde-canvas");
     const legendItems = [
@@ -1407,7 +1363,6 @@ function renderPsauron(data, panel) {
     ctx2.fillStyle = "#ffffff";
     ctx2.fillRect(0, 0, offscreen.width, offscreen.height);
     ctx2.drawImage(chartCanvas, 0, 0);
-    // Draw legend below chart
     const startY = chartCanvas.height + legendH / 2;
     const swatchW = 22, swatchH = 4, gap = 8, itemGap = 32;
     ctx2.font = "13px 'Instrument Sans', sans-serif";
@@ -1428,7 +1383,6 @@ function renderPsauron(data, panel) {
     a.click();
   });
 
-  // ── Download TSV ──
   document.getElementById("dl-stats-tsv").addEventListener("click", () => {
     const s = data.stats;
     const rows = [
@@ -1535,7 +1489,6 @@ function renderPhylostratr(data, container) {
 
   container.appendChild(section);
 
-  // ── Draw grouped bar chart ──
   const labels  = data.strata.map(s => s.name);
   const popPct  = data.strata.map(s => s.pop_pct);
   const queryPct = data.strata.map(s => s.query_pct);
@@ -1591,7 +1544,6 @@ function renderPhylostratr(data, container) {
     }
   });
 
-  // ── Download PNG (with legend) ──
   document.getElementById("dl-phylo-png").addEventListener("click", () => {
     const chartCanvas = document.getElementById("phylo-bar-canvas");
     const legendItems = [
@@ -1606,7 +1558,6 @@ function renderPhylostratr(data, container) {
     ctx2.fillStyle = "#ffffff";
     ctx2.fillRect(0, 0, offscreen.width, offscreen.height);
     ctx2.drawImage(chartCanvas, 0, 0);
-    // Draw legend below chart
     const startY = chartCanvas.height + legendH / 2;
     const swatchW = 22, swatchH = 4, gap = 8, itemGap = 32;
     ctx2.font = "13px 'Instrument Sans', sans-serif";
@@ -1627,7 +1578,6 @@ function renderPhylostratr(data, container) {
     a.click();
   });
 
-  // ── Download TSV ──
   document.getElementById("dl-phylo-tsv").addEventListener("click", () => {
     const rows = [
       ["Stratum", "Name", "Query count", "Query %", "Population count", "Population %", "Direction", "Adj. p-value (BH)", "Significant"],
@@ -1651,7 +1601,6 @@ function renderPhylostratr(data, container) {
   });
 }
 
-// ── Load Genes validation ──
 document.getElementById("load-genes-btn").addEventListener("click", async function() {
   const btn = this;
   const resultBox = document.getElementById("load-genes-result");
@@ -1675,9 +1624,6 @@ document.getElementById("load-genes-btn").addEventListener("click", async functi
         resultBox.className = "load-genes-result ok";
         resultBox.innerHTML = `✅ All <strong>${data.found}</strong> genes found in genome${geno}`;
       } else {
-        // Security audit Finding 2: each entry in `nf` is raw text the user
-        // pasted into the genes textarea -- escape before it goes into HTML
-        // that gets assigned to innerHTML below.
         const maxShow = 20;
         const shown   = nf.slice(0, maxShow).map(g => `<span class="lge-not-found">${escapeHtml(g)}</span>`).join(", ");
         const more    = nf.length > maxShow ? ` <em>…and ${nf.length - maxShow} more</em>` : "";
@@ -1697,7 +1643,6 @@ document.getElementById("load-genes-btn").addEventListener("click", async functi
   }
 });
 
-// ── Prefill from RNA-Seq page ("Send to Other Analytics") ──
 (async function() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("prefill") === "1") {
@@ -1731,27 +1676,24 @@ document.getElementById("load-genes-btn").addEventListener("click", async functi
     if (genes) {
       genesArea.value = genes;
       updateGeneCount();
-      // Trigger load genes validation automatically
       document.getElementById("load-genes-btn").click();
     }
   }
 })();
 </script>
 
-<!-- feedback form -->
 <script type="text/javascript">
   window.ATL_JQ_PAGE_PROPS = {
-    '883299e6': {  // feedback
+    '883299e6': {
       "triggerFunction": function(showCollectorDialog) {
-        //Requires that jQuery is available!
         jQuery(".feedback-form").click(function(e) {
           e.preventDefault();
           showCollectorDialog();
         });
       },
       fieldValues: {
-        recordWebInfo: '1', // field Name
-        recordWebInfoConsent: ['1'] // field Id
+        recordWebInfo: '1',
+        recordWebInfoConsent: ['1']
       }
     }
   };

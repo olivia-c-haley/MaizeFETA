@@ -33,7 +33,6 @@
       min-height: 100vh;
     }
 
-    /* ── NAV ── */
     nav {
       background: var(--green);
       display: flex;
@@ -65,7 +64,6 @@
     .nav-links a:hover { background: rgba(255,255,255,0.12); color: #fff; }
     .nav-links a.active { background: rgba(255,255,255,0.18); color: #fff; }
 
-    /* ── HERO ── */
     .hero {
       background: linear-gradient(135deg, var(--green-dark) 0%, #3a6e37 60%, #407F3D 100%);
       padding: 3.5rem 2.5rem 3rem;
@@ -96,14 +94,12 @@
       line-height: 1.6;
     }
 
-    /* ── LAYOUT ── */
     .ds-body {
       max-width: 980px;
       margin: 0 auto;
       padding: 3rem 2rem 5rem;
     }
 
-    /* ── SECTION HEADERS ── */
     .ds-section-title {
       font-family: 'Instrument Sans', sans-serif;
       font-size: 1.15rem;
@@ -115,7 +111,6 @@
     }
     .ds-section-title:first-child { margin-top: 0; }
 
-    /* ── INTRO NOTE ── */
     .ds-intro {
       background: var(--sky-pale);
       border-left: 4px solid var(--sky-dark);
@@ -127,7 +122,6 @@
       color: #2a4a55;
     }
 
-    /* ── CARDS ── */
     .ds-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -194,7 +188,6 @@
     }
     .ds-card-cite a:hover { text-decoration: underline; }
 
-    /* ── GENOME TABLE ── */
     .genome-table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -228,7 +221,6 @@
       color: var(--green-dark);
     }
 
-    /* ── PLACEHOLDER STYLE ── */
     .placeholder {
       background: #fff8ee;
       border: 1px dashed #e8c84a;
@@ -239,7 +231,6 @@
       font-style: italic;
     }
 
-    /* ── FOOTER ── */
     footer {
       background: var(--green-dark); color: rgba(255,255,255,0.5);
       padding: 1.25rem 2.5rem; font-size: 0.8rem;
@@ -289,7 +280,6 @@
     All annotations were generated against specific genome assembly versions and are static snapshots — they are not updated automatically. Where a tool or database has been updated since annotation, results may differ from a live query against that resource. Tags indicate whether a source is available for <strong>B73 only</strong> or <strong>both B73 and NAM lines</strong>.
   </div>
 
-  <!-- ─────────────────── GENOME ASSEMBLIES ─────────────────── -->
   <h2 class="ds-section-title">Genome Assemblies</h2>
 
   <div class="ds-intro" style="margin-bottom:1rem;">
@@ -362,7 +352,6 @@
     </table>
   </div>
 
-  <!-- ─────────────────── GO TERMS ─────────────────── -->
   <h2 class="ds-section-title">Gene Ontology (GO) Terms</h2>
   <div class="ds-grid">
 
@@ -394,7 +383,6 @@
 
   </div>
 
-  <!-- ─────────────────── PATHWAYS ─────────────────── -->
   <h2 class="ds-section-title">Pathways</h2>
   <div class="ds-grid">
 
@@ -436,7 +424,6 @@
 
   </div>
 
-  <!-- ─────────────────── ENZYME / EC ─────────────────── -->
   <h2 class="ds-section-title">Enzyme Commission (EC)</h2>
   <div class="ds-grid">
 
@@ -461,7 +448,6 @@
 
   </div>
 
-  <!-- ─────────────────── PROTEIN DOMAINS ─────────────────── -->
   <h2 class="ds-section-title">Protein Domains</h2>
   <div class="ds-grid">
 
@@ -485,7 +471,6 @@
 
   </div>
 
-  <!-- ─────────────────── CELL TYPE ─────────────────── -->
   <h2 class="ds-section-title">Cell Type (scATAC)</h2>
   <div class="ds-grid">
 
@@ -498,7 +483,6 @@
 
   </div>
 
-  <!-- ─────────────────── GENE FAMILY ─────────────────── -->
   <h2 class="ds-section-title">Gene Family</h2>
   <div class="ds-grid">
 
@@ -511,7 +495,6 @@
 
   </div>
 
-  <!-- ─────────────────── AGRONOMIC TRAITS ─────────────────── -->
   <h2 class="ds-section-title">Agronomic Traits (GWAS)</h2>
   <div class="ds-grid">
 
@@ -531,7 +514,6 @@
 
   </div>
 
-  <!-- ─────────────────── SUBCELLULAR LOCALIZATION ─────────────────── -->
   <h2 class="ds-section-title">Subcellular Localization</h2>
   <div class="ds-grid">
 
@@ -546,7 +528,6 @@
 
   </div>
 
-  <!-- ─────────────────── OTHER ANALYTICS ─────────────────── -->
   <h2 class="ds-section-title">Other Analytics</h2>
   <div class="ds-grid">
 
@@ -571,7 +552,6 @@
 
   </div>
 
-  <!-- ─────────────────── RNA-SEQ ─────────────────── -->
   <h2 class="ds-section-title">RNA-Seq Datasets</h2>
   <div class="ds-grid">
 
@@ -585,22 +565,20 @@
 
   </div>
 
-</div><!-- end .ds-body -->
+</div>
 
-<!-- feedback form -->
 <script type="text/javascript">
   window.ATL_JQ_PAGE_PROPS = {
-    '883299e6': {  // feedback
+    '883299e6': {
       "triggerFunction": function(showCollectorDialog) {
-        //Requires that jQuery is available!
         jQuery(".feedback-form").click(function(e) {
           e.preventDefault();
           showCollectorDialog();
         });
       },
       fieldValues: {
-        recordWebInfo: '1', // field Name
-        recordWebInfoConsent: ['1'] // field Id
+        recordWebInfo: '1',
+        recordWebInfoConsent: ['1']
       }
     }
   };
